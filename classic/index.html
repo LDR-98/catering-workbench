@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="02Prw787D9K1geTJnxfVrn">
+<head data-page-node-id="urAOpg0YvB74QvFlPXeNgF">
+<meta charset="UTF-8" data-page-node-id="vt5T56b03AgTWkfo0VDAff">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" data-page-node-id="6YpMMIVIG0R57MOnCgtfIv">
+<meta name="theme-color" content="#2F6FED">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="餐饮工作台">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>餐饮经营工作台</title>
+<style>
+/* ============================================================
+   1. 设计 Token（PM 建议值）
+   ============================================================ */
+:root{
+  --bg:#F5F6F8;
+  --card:#FFFFFF;
+  --text:#1A1D24;
+  --accent:#2F6FED;
+  --income:#17876B;
+  --income-bg:#E7F5EF;
+  --expense:#C0453B;
+  --expense-bg:#FBECEA;
+  --src-keruyun:#2F6FED;
+  --src-douyin:#EA580C;
+  --src-manual:#8A8F98;
+  --st-synced:#1F9D6B;
+  --st-syncing:#2F6FED;
+  --st-failed:#C0453B;
+  --st-check:#D98A0B;
+  --st-writeoff:#B8860B;
+  --st-error:#B23A9E;
+  --muted:#8A8F98;
+  --line:#E8EAEE;
+  --r:14px;
+  --pad:14px;
+  --gap:12px;
+  --fs-num:30px;
+  --fs-sec:21px;
+  --fs-body:16px;
+  --fs-help:12px;
+  --fs-badge:11px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;color:var(--text);background:linear-gradient(135deg,#eef1f6,#dce2ec)}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+
+/* ============================================================
+   2. 手机外框 / 常驻状态栏 / 底部 Tab
+   ============================================================ */
+.stage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}
+.phone{width:390px;height:844px;flex:0 0 auto;background:var(--bg);border-radius:46px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 32px 70px rgba(24,32,48,.30),0 0 0 9px #11151c,0 0 0 11px #2f3540}
+.statusbar{height:44px;flex:0 0 44px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 26px;font-size:13px;font-weight:700;z-index:6;position:relative}
+.statusbar::after{content:"";position:absolute;left:50%;top:7px;transform:translateX(-50%);width:96px;height:22px;background:#11151c;border-radius:14px}
+.sb-time{position:relative;z-index:1}
+.sb-icons{display:flex;align-items:center;gap:6px;font-size:12px;position:relative;z-index:1}
+/* ★ EDIT-MOD：安装到主屏幕（standalone）后 iOS 会显示真实状态栏，隐藏模拟状态栏与灵动岛药丸，避免双状态栏 */
+@media all and (display-mode: standalone){
+  .statusbar{display:none}
+}
+.app-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.app-body::-webkit-scrollbar{display:none}
+.tabbar{height:76px;flex:0 0 76px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:12px;z-index:6}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:10px;min-height:44px}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.active{color:var(--accent);font-weight:700}
+.tab.active svg{stroke-width:2.2}
+
+/* ============================================================
+   3. 通用组件
+   ============================================================ */
+.page{padding:12px 14px 26px;min-height:100%}
+.page-head{display:flex;align-items:center;gap:10px;margin:2px 0 14px;min-height:40px}
+.back-btn{width:36px;height:36px;border-radius:12px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;flex:0 0 36px}
+.page-title{font-size:19px;font-weight:800;flex:1;letter-spacing:.2px}
+.head-act{height:36px;padding:0 12px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:12px;color:var(--accent);font-weight:700}
+.big-title{font-size:24px;font-weight:800;letter-spacing:-.3px}
+.sub-title{font-size:13px;color:var(--muted);margin-top:3px}
+.card{background:var(--card);border-radius:var(--r);padding:var(--pad);margin-bottom:var(--gap);box-shadow:0 2px 10px rgba(26,29,36,.045)}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.card-title{font-size:15px;font-weight:800}
+.muted{color:var(--muted)}
+.tiny{font-size:var(--fs-help);line-height:1.5}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-badge);font-weight:700;padding:3px 7px;border-radius:999px;white-space:nowrap}
+.src[data-src="客如云"]{color:var(--src-keruyun);background:#EAF1FE}
+.src[data-src="抖音来客"]{color:var(--src-douyin);background:#FFF1E7}
+.src[data-src="手工"]{color:var(--src-manual);background:#F0F1F3}
+.src[data-src="示例"]{color:#B4690E;background:#FFF6E6;border:1px dashed #D98A0B}
+.st[data-st="已同步"]{color:var(--st-synced);background:#E8F6EF}
+.st[data-st="同步中"]{color:var(--st-syncing);background:#EAF1FE}
+.st[data-st="同步失败"]{color:var(--st-failed);background:var(--expense-bg)}
+.st[data-st="待校对"]{color:var(--st-check);background:#FFF5E3}
+.st[data-st="待核销"]{color:var(--st-writeoff);background:#FBF3E0}
+.st[data-st="异常"]{color:var(--st-error);background:#FBEFFA}
+.st[data-st="已忽略"]{color:var(--src-manual);background:#F0F1F3}
+.st[data-st="已认领"]{color:var(--st-syncing);background:#EAF1FE}
+.dir{display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-badge);font-weight:800;padding:3px 7px;border-radius:999px}
+.dir.in{color:var(--income);background:var(--income-bg)}
+.dir.out{color:var(--expense);background:var(--expense-bg)}
+.amt-in{color:var(--income)}
+.amt-out{color:var(--expense)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid #CFDDFB}
+.btn.gray{background:#F1F2F5;color:#4B505A}
+.btn.warn{background:var(--expense-bg);color:var(--expense)}
+.btn.block{width:100%}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn-row .btn{flex:1;min-width:0;padding:0 8px;font-size:12px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:34px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;color:#5B616C;display:inline-flex;align-items:center}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.input,.select,.textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font-size:14px;outline:none}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--accent)}
+.textarea{min-height:74px;resize:vertical}
+.field{margin-bottom:12px}
+.label{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px;display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;background:#EBEDF1;border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;min-height:38px;border-radius:10px;font-size:13px;font-weight:700;color:#6B7180}
+.seg button.on{background:#fff;color:var(--accent);box-shadow:0 1px 5px rgba(26,29,36,.09)}
+.empty{padding:30px 12px;text-align:center;color:var(--muted);font-size:13px;background:#fff;border-radius:var(--r)}
+.note-line{font-size:12px;color:var(--st-check);margin-top:6px;background:#FFF8EA;padding:6px 8px;border-radius:8px}
+.disclaimer{font-size:11px;line-height:1.6;color:var(--muted);background:#EDEFF3;border-radius:12px;padding:10px 12px;margin-top:14px}
+.switch{position:relative;width:46px;height:28px;border-radius:999px;background:#D5D9E0;transition:.2s;flex:0 0 46px}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on{background:var(--accent)}
+.switch.on::after{left:21px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}
+.set-row:last-child{border-bottom:0}
+
+/* 账单行 */
+.bill-row{display:flex;align-items:center;gap:10px;min-height:64px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.bill-row:last-child{border-bottom:0}
+.bill-main{flex:1;min-width:0}
+.bill-name{font-size:15px;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bill-name.hot{color:var(--src-douyin)}
+.bill-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px;font-size:12px;color:var(--muted)}
+.bill-right{text-align:right;flex:0 0 auto}
+.bill-amt{font-size:17px;font-weight:800;line-height:1.2}
+.date-head{display:flex;justify-content:space-between;align-items:baseline;padding:12px 2px 4px;font-size:13px;font-weight:800}
+.date-head .muted{font-size:11px;font-weight:500}
+
+/* 概览 / 排行 / 图表 */
+.stat2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-box{border-radius:12px;padding:13px}
+.stat-box.in{background:var(--income-bg)}
+.stat-box.out{background:var(--expense-bg)}
+.stat-label{font-size:12px;font-weight:800;display:flex;align-items:center;gap:4px}
+.stat-box.in .stat-label{color:var(--income)}
+.stat-box.out .stat-label{color:var(--expense)}
+.stat-num{font-size:var(--fs-num);font-weight:800;letter-spacing:-1px;margin-top:5px;line-height:1.1}
+.stat-box.in .stat-num{color:var(--income)}
+.stat-box.out .stat-num{color:var(--expense)}
+.net-line{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;font-weight:700}
+.derived{font-size:10px;color:var(--muted);background:#F0F1F4;border-radius:6px;padding:2px 5px;margin-left:4px;font-weight:600}
+.rank-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.rank-name{flex:0 0 128px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-track{flex:1;height:14px;background:#F0F1F4;border-radius:999px;overflow:hidden}
+.rank-fill{height:100%;border-radius:999px;background:var(--accent)}
+.rank-fill.in{background:linear-gradient(90deg,#0FB98A,#17876B)}
+.rank-fill.out{background:linear-gradient(90deg,#FF6B5E,#C0453B)}
+.rank-val{flex:0 0 76px;text-align:right;font-size:13px;font-weight:800}
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qbtn{min-height:72px;border-radius:12px;background:#F7F8FA;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:700}
+.qbtn .qi{font-size:22px;color:var(--accent)}
+.qbtn:active{transform:scale(.97)}
+.src-row{display:flex;align-items:center;justify-content:space-between;min-height:50px;border-bottom:1px solid var(--line)}
+.src-row:last-child{border-bottom:0}
+.alert-row{display:flex;gap:9px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.alert-row:last-child{border-bottom:0}
+.alert-dot{width:8px;height:8px;border-radius:50%;background:var(--st-error);margin-top:6px;flex:0 0 8px}
+.alert-dot.amber{background:var(--st-check)}
+.alert-txt{font-size:13px;line-height:1.45;flex:1}
+.alert-tag{font-size:10px;color:var(--muted);margin-top:3px}
+.count3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.count-box{background:#F7F8FA;border-radius:12px;padding:10px;text-align:center}
+.count-num{font-size:21px;font-weight:800;color:var(--text)}
+.count-lb{font-size:11px;color:var(--muted);margin-top:2px}
+.ex-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ex-card .ex-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.timeline{position:relative;padding-left:16px}
+.timeline::before{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl-item{position:relative;padding:0 0 12px 4px;font-size:12px;line-height:1.5}
+.tl-item::before{content:"";position:absolute;left:-15px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.tl-item .tl-time{color:var(--muted);font-size:11px}
+.diff{background:#F7F8FA;border-radius:10px;padding:10px;font-size:12px;line-height:1.7;margin-top:8px}
+.diff .old{color:var(--expense)}
+.diff .new{color:var(--income)}
+.staff-row{display:flex;align-items:center;gap:10px;min-height:66px;border-bottom:1px solid var(--line)}
+.staff-row:last-child{border-bottom:0}
+.avatar{width:40px;height:40px;border-radius:13px;background:#EAF1FE;color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 40px}
+.staff-info{flex:1;min-width:0}
+.staff-name{font-size:14px;font-weight:800}
+.role-tag{display:inline-block;font-size:10px;background:#F0F1F4;color:#5B616C;border-radius:6px;padding:2px 6px;margin-left:5px;font-weight:700}
+.perm-item{display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid var(--line);font-size:14px}
+.perm-item:last-child{border-bottom:0}
+.toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,12px);background:rgba(26,29,36,.94);color:#fff;font-size:13px;font-weight:600;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.22s;z-index:20;max-width:88%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.pull-hint{text-align:center;font-size:11px;color:var(--muted);padding:6px 0 10px}
+.login-wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.login-logo{width:76px;height:76px;border-radius:22px;background:var(--accent);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;box-shadow:0 10px 24px rgba(47,111,237,.32)}
+.login-title{font-size:23px;font-weight:800}
+.login-sub{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
+.login-card{width:100%;margin-top:26px;text-align:left}
+
+/* 示例工资 / 图表重点 / 明细表视图 */
+.badge.ph{color:#B4690E;background:#FFF6E6;border:1px dashed #D98A0B}
+.bill-row.ph-row{background:#FFFCF5;border-left:3px solid #D98A0B;padding-left:9px;border-radius:8px}
+.salary-subtotal{margin-bottom:10px;padding:8px 10px;border-radius:10px;background:#FFF8EA;border:1px dashed #E8C57A;font-size:12px;color:#7A5A15;font-weight:700}
+.salary-breakdown{margin-top:10px;padding:9px 11px;border-radius:10px;background:#FFF8EA;border:1px dashed #E8C57A;font-size:12px;line-height:1.7;color:#7A5A15}
+.salary-breakdown b{color:#B4690E}
+.salary-input-card{border-color:#E8C57A;background:#FFFDF8}
+.focus-accent{height:5px;margin:-14px -14px 12px;border-radius:14px 14px 0 0;background:linear-gradient(90deg,#0FB98A,#FF6B5E)}
+.focus-badge{font-size:11px;font-weight:800;color:#fff;background:linear-gradient(90deg,#0FB98A,#17876B);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:#fff}
+.bill-table{border-collapse:collapse;width:100%;min-width:760px;font-size:12px}
+.bill-table th,.bill-table td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.bill-table th{background:#F7F8FA;font-size:11px;color:#5B616C;font-weight:800}
+.bill-table td:nth-child(3),.bill-table td:nth-child(4),.bill-table td:nth-child(8){max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.bill-table tr.ph-row{background:#FFFBF0}
+.bill-table tr.tbl-sum{background:#F7F8FA;font-weight:800}
+.bill-table .nowrap{font-weight:700}
+.staff-del{width:26px;height:26px;border-radius:8px;background:#F1F2F5;color:#8A8F98;font-size:12px;flex:0 0 26px}
+.staff-del:hover{background:var(--expense-bg);color:var(--expense)}
+
+@media (max-width:430px){
+  .stage{padding:0}
+  .phone{width:100vw;height:100vh;border-radius:0;box-shadow:none}
+}
+</style>
+</head>
+<body data-page-node-id="QGnfqEfLqutRM0jjA5Qnez">
+<div class="stage" data-page-node-id="1pNH1oJMHhEEvGAFP73GDD">
+<div class="phone" data-page-node-id="sDrdU2fS8IxIhce9Ygfb0b">
+
+  <!-- 状态栏（常驻） -->
+  <div class="statusbar" data-page-node-id="LG71HMObgDtfu7zwfpkkFh">
+    <span class="sb-time" data-page-node-id="My7eHChQ6dr1fwMOsXaLzi">9:41</span>
+    <span class="sb-icons" data-page-node-id="SSMExL6kklFFrbwo4aUiQl"><span data-page-node-id="neWc79zPTxnvnF55lytkva">▮▮▮</span><span data-page-node-id="7gpqfHyECAcVs3XFaPdkuv">⌁</span><span data-page-node-id="YqtKH8UtGUwxqFaxHJZPrZ">▰</span></span>
+  </div>
+
+  <!-- 页面滚动容器（18 个 section） -->
+  <div class="app-body" id="appBody" data-page-node-id="vNml1sF6adgd7e7L82yfwU">
+
+    <!-- P01 启动/登录 -->
+    <section class="page" data-page="P01" style="display:none" data-page-node-id="R1BS0t2esgXlQ76fN5lxIl">
+      <div class="login-wrap" data-page-node-id="wOlGbVlmWa1gwLeikcGcHD">
+        <div class="login-logo" data-page-node-id="3lGSPP6OnFYut3WJelwuN1">🍜</div>
+        <div class="login-title" data-page-node-id="OaWb6oAv8AHFaZmtuEfVns">餐饮经营工作台</div>
+        <div class="login-sub" data-page-node-id="oXGGg7ZxeD9CvEIap4vpeL">日结 · 账单 · 校对 · 报表<br data-page-node-id="GaAjmrK7yQ9cZ0YpKiFC4Z">让每一笔经营流水都清清楚楚</div>
+        <div class="login-card card" data-page-node-id="cZgGOxfuE52w498jwUbYfH">
+          <div class="field" data-page-node-id="xnky05DKSv3MWjIU79WfR0"><label class="label" data-page-node-id="MeD4mio4MYrVFGFOunYqlv">你的称呼</label><input class="input" id="loginAccount" value="店长-王" placeholder="例如：店长-王" data-page-node-id="grfaYrKuxAlusW1ddXOXuk"></div>
+          <div class="field" data-page-node-id="ZY6GPjvOlR5Bs7vFpJwSIl"><label class="label" data-page-node-id="LU35KGSTjGw4lxC7wTr1xy">门店名称</label><input class="input" id="loginStore" value="柴火鸡 · 演示店" placeholder="例如：柴火鸡（中山路店）" data-page-node-id="3Bdt14gLG2KdWLYVbleSIv"></div>
+          <button class="btn block" onclick="enterApp()" data-page-node-id="aq2fCvxFW3hBmSRAX0hzPe">进入工作台</button>
+          <div class="tiny muted" style="margin-top:12px" data-page-node-id="KDJdcGIFKIzVZvQ0mFGt24">这两项会保存在本机，并显示在工作台与「我的」页面；无需密码</div>
+        </div>
+        <div class="disclaimer" data-page-node-id="1aPxeqNHxlvDSbjUPBkbUB">金额与项目来自账单样例；来源 / 同步状态 / 异常标记为演示推断字段，不代表平台真实数据。</div>
+      </div>
+    </section>
+
+    <!-- P02 工作台首页 -->
+    <section class="page" data-page="P02" data-page-node-id="XFfjpBQS0rKt8IopnvpLdj">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start" data-page-node-id="UyQ49gvCSuhujwbWzCGaAp">
+        <div data-page-node-id="SOG4kMddM8AT1jvze6ufIN"><div class="big-title" id="todayDateTitle" data-page-node-id="XUwnwHGFtGPplBqaconAqI">2026/11/28</div><div class="sub-title" data-page-node-id="dsjhTihR6O1QspWtIcGlKG">早上好，<span id="greetName">店长-王</span><span class="muted" id="greetDemo">（演示身份）</span> · <span class="muted" id="greetStore">柴火鸡 · 演示店</span></div></div>
+        <button class="btn ghost" style="min-height:36px;padding:0 10px;font-size:12px" onclick="doRefresh()" data-page-node-id="63xf5vzkE4go2zP8TwTXfk">⟳ 刷新</button>
+      </div>
+
+      <div class="card" style="margin-top:14px" data-page-node-id="rWmndRKav7QA7j2YY2ZhVB">
+        <div class="card-head" data-page-node-id="VV5SgemoU3zYixVBOE0UfN"><span class="card-title" data-page-node-id="yYa2l4X6aRUXZjX8lnjz7t">今日概览</span><span class="tiny muted" id="todayScopeLabel" data-page-node-id="8JmH2AxRLqSzqGvpR089H3">实算</span></div>
+        <div class="stat2" data-page-node-id="2yYBL29OdIYrQILO3nvsdX">
+          <div class="stat-box in" data-page-node-id="6DMdAxeGNXi9ObZHlplhoU"><div class="stat-label" data-page-node-id="O8IP6ycC6QUCRuoxxFI6rv">＋ 收入</div><div class="stat-num" id="todayIncomeNum" data-page-node-id="3x5iZFlfN5EBKrkozhuUqn">¥0</div></div>
+          <div class="stat-box out" data-page-node-id="J4FoluZX7z2nYIrfTI03HA"><div class="stat-label" data-page-node-id="4xEDkqVVlFB0CnE2ZjPdYn">− 支出</div><div class="stat-num" id="todayExpenseNum" data-page-node-id="EpHNANTFl3P5uHB8JQN8ex">¥0</div></div>
+        </div>
+        <div class="net-line" data-page-node-id="OcbQ9juYouiyocjkg772UI"><span data-page-node-id="vzQ54ElgH9vWCCPM0bms9A">净额 <span class="derived" data-page-node-id="qJUiRa8vTyg0JR0JsBAVXD">派生</span></span><span id="todayNetNum" data-page-node-id="gyowWGMnj4bqibnTCtGrNp">¥0</span></div>
+        <div id="todaySalaryBreakdown"></div>
+      </div>
+
+      <div class="card" data-page-node-id="9LvPMNuI76nTG2WkqTYJF2">
+        <div class="card-head" data-page-node-id="5cAAT0omH8QjE35ERXJAVs"><span class="card-title" data-page-node-id="rOwkIGApeuOFk0yB22OWvE">来源同步（演示）</span><span class="tiny muted" id="syncTimeText" data-page-node-id="UV7thrf5aA3HEwwSI02DdY">未连接平台</span></div>
+        <div id="sourceCard" data-page-node-id="oNcb16H9QlybnhKLucFtWX"></div>
+        <div class="tiny muted" style="margin-top:8px" data-page-node-id="4Zu801F0h5CEfzOvCQ0p8Z">来源与同步状态为演示推断字段，非平台真实数据。</div>
+      </div>
+
+      <div class="card" data-page-node-id="12rDLCl7MrZG3EQyPDLGNq">
+        <div class="card-head" data-page-node-id="VwJJOhdAQ1S076UYV2a8ZK"><span class="card-title" data-page-node-id="15ZvYIOY7QOEVnwYAV7gFH">异常提醒 <span class="badge st" id="exceptionBadge" data-st="异常" style="margin-left:4px" data-page-node-id="MltdKwW5JuH1yUi1gagsQB">0</span></span><button class="head-act" onclick="navigate('P06',true)" data-page-node-id="6C5F8G8SFQDnYcePBU6IO0">查看全部 ›</button></div>
+        <div id="homeExceptions"></div>
+      </div>
+
+      <div class="card" data-page-node-id="txnZpTV58TYnKSEowIclYv">
+        <div class="card-head" data-page-node-id="u05WWw0uZXMTHKsqC9qTCU"><span class="card-title" data-page-node-id="PtGY4LgZ9Ou3cGgBMzGL17">快捷入口</span></div>
+        <div class="qgrid" data-page-node-id="RkTLMJAdHbcT9bPrlCmhIK">
+          <button class="qbtn" onclick="navigate('P09',true)" data-page-node-id="qSHufNGCZDSrG1ugnn1L4C"><span class="qi" data-page-node-id="LpG0HmtvhHPNr0Hgup3GpT">＋</span>记一笔</button>
+          <button class="qbtn" onclick="navigate('P07',true)" data-page-node-id="38xO5eEXstBqjPgpeL3t2u"><span class="qi" data-page-node-id="Ryt5sgHB1wl2IZnF7CjphP">✎</span>补录</button>
+          <button class="qbtn" onclick="navigate('P08',true)" data-page-node-id="wywHOX6N90aiQGE9ANBrCh"><span class="qi" data-page-node-id="bQjqVUL1wB2B5lt97sLrSZ">◐</span>校对</button>
+          <button class="qbtn" onclick="navigate('P13',true)" data-page-node-id="mOp2kdFh7CoRaFbkUFAJLv"><span class="qi" data-page-node-id="zOfkNy5FGUELWLacq0qrxU">▤</span>报表</button>
+        </div>
+      </div>
+
+      <div class="card" data-page-node-id="HGJXg7aMhZPdRTPqkdGH1Z">
+        <div class="card-head" data-page-node-id="Th0N5F9TB8QBzhgRRvEGIU"><span class="card-title" data-page-node-id="3y5piPbdKoLkp4sdqW1Xgv">最近流水</span><button class="head-act" onclick="navigate('P03',true)" data-page-node-id="TlkR2617xVJkwtPNjNik2w">全部账单 ›</button></div>
+        <div id="recentList" data-page-node-id="sQCRpglBXF7t33rU2nQDJu"></div>
+      </div>
+
+      <div class="pull-hint" data-page-node-id="vp9UGYQj4kvHBWYOMPM1aX">↓ 在页面顶部下拉可刷新同步状态</div>
+      <div class="disclaimer" data-page-node-id="HTbJeMVlBmxP9UCYs6Dd1p">原型说明：金额与项目来自账单样例；来源、同步状态、异常标记与操作人为演示推断字段，不代表平台真实数据。收入绿 / 支出红仅表示现金流方向，与股市红涨绿跌无关。</div>
+    </section>
+
+    <!-- P03 账单流水列表 -->
+    <section class="page" data-page="P03" style="display:none" data-page-node-id="hgFMt8OSeIItpGOAIE5Kfj">
+      <div class="page-head" data-page-node-id="1TloLIcPUdhq7eL9olFzYt"><div style="flex:1" data-page-node-id="kzZcVPPiJBGA740rssFAJY"><div class="big-title" data-page-node-id="tVUUFpFVIDT64A0r8EIEG8">账单流水</div><div class="sub-title" id="billCount" data-page-node-id="iNMImEXnXhSlE3S2pLPwl3">—</div></div><button class="head-act" id="billViewToggle" onclick="toggleBillView()" style="margin-right:6px" data-page-node-id="f4a6D2zQ0LjJ8nWc9RtY">▦ 明细表视图</button><button class="head-act" onclick="exportCSV('bills')" data-page-node-id="AyqSHmAJA0fWoq8Ow8qO8L">⇩ 导出</button></div>
+      <input class="input" id="searchInput" placeholder="⌕ 搜索项目 / 类别 / 备注 / 来源" oninput="setSearch(this.value)" data-page-node-id="ejGcTHckp8sReijCw722Uf">
+      <div style="height:10px" data-page-node-id="q9ghYGZsQNyRXvQT02x1XI"></div>
+      <div class="tiny muted" style="margin:2px 0 4px" data-page-node-id="s8wIYl5Iw4We0rFJvBVtDF">来源</div>
+      <div class="chips" id="sourceChips" data-page-node-id="h0P9l8hJVo3dQFxrO5lHHH"></div>
+      <div class="tiny muted" style="margin:8px 0 4px" data-page-node-id="szzPwgRX3st50pdSxwsLE6">状态</div>
+      <div class="chips" id="statusChips" data-page-node-id="C5pM8XlMvUPJw7HTu6Lo0u"></div>
+      <div class="tiny muted" style="margin:8px 0 4px" data-page-node-id="DAWgCAaoYAZ1RCHI7Bd2mh">日期</div>
+      <div class="chips" id="dateChips" data-page-node-id="NVG9dAMKo9VYcDyFqExMEP"></div>
+      <div style="display:flex;gap:8px;margin:12px 0 4px" data-page-node-id="83pI5gYijKZR6zMClaBLGj">
+        <button class="btn ghost" style="flex:1" onclick="navigate('P05',true)" data-page-node-id="Fo9TzBqYSFO87b4WVlkpp1">⚙ 高级筛选</button>
+        <button class="btn ghost" style="flex:1" onclick="doRefresh()" data-page-node-id="Hflbc9ahwpiwyaWLXnERjU">⟳ 同步</button>
+      </div>
+      <div id="billList" style="margin-top:8px" data-page-node-id="IMCygJOGsCg0mz75irH48U"></div>
+      <div class="pull-hint" data-page-node-id="2MXAfhvO1IipQnxrSl7370">↓ 下拉刷新同步状态</div>
+    </section>
+
+    <!-- P04 账单详情 -->
+    <section class="page" data-page="P04" style="display:none" data-page-node-id="RMHGNOk3sAYlZNEZFcM4ac">
+      <div class="page-head" data-page-node-id="WER6UcyZi9C6skvWfNRwOY"><button class="back-btn" onclick="navigate('P03',true)" data-page-node-id="CKUGjZ0Czws6K6UObTUFhA">‹</button><div class="page-title" data-page-node-id="mwdYQxqLIDDrNY49m7JL1a">账单详情</div><button class="head-act" onclick="markAbnormal()" data-page-node-id="D4EURmIzaE2cbl99VLMMtc">标记异常</button></div>
+      <div id="detailBody" data-page-node-id="FvM1MFLmXpbMOIkNFExrN0"></div>
+      <div class="card" data-page-node-id="SrydsOEETAlfwOuDerVQZR">
+        <div class="card-head" data-page-node-id="C1qBoKI7JX5LU6qkTMygme"><span class="card-title" data-page-node-id="E6Tff5YA8tBBRycHlH51ea">操作留痕</span><span class="tiny muted" data-page-node-id="3UfFVw5ZyKPzsabezGEEdZ">原型补充 · 操作人演示</span></div>
+        <div class="timeline" id="detailTimeline" data-page-node-id="diMTeNp81OqqvG0v6fPUZq"></div>
+      </div>
+      <div class="btn-row" data-page-node-id="tg2lxAEfyTpPhszdDWa4IQ">
+        <button class="btn ghost" onclick="navigate('P12',true)" data-page-node-id="R0G0BJWG2GzG2Snn3DQl0m">✎ 编辑</button>
+        <button class="btn gray" onclick="toast('这条账目标记的来源是「'+(currentBillSource()||'客如云')+'」，但本页为演示数据，没有平台订单号可跳转核验')" data-page-node-id="gYWqSeOKXfnaO4tCUczJDH">⌖ 定位来源</button>
+      </div>
+    </section>
+
+    <!-- P05 筛选查询面板 -->
+    <section class="page" data-page="P05" style="display:none" data-page-node-id="1JwAaT3SEsCZs4geHnq91X">
+      <div class="page-head" data-page-node-id="tDua8xRn3lrVqUYvH74m7h"><button class="back-btn" onclick="navigate('P03',true)" data-page-node-id="alHvuP2DGIFY7RMVe9Fg46">‹</button><div class="page-title" data-page-node-id="3Hape1N7e0BAfdJUqIHY09">筛选查询</div></div>
+      <div class="card" data-page-node-id="0RwiC2KeK8ff6VAatWPyzK">
+        <div class="field" data-page-node-id="qTyMfIoLjqGklNsF4qjLkF"><label class="label" data-page-node-id="xD2rwidYvdu77xZGCZW6Ot">来源</label><select class="select" id="fSource" data-page-node-id="lC8YHsGmLxGmKZcjJEepAW"><option data-page-node-id="0EAlIaIW99Xl65EciqUM4q">全部</option><option data-page-node-id="pRIkE3BKGpGSKyQVmDHWbK">客如云</option><option data-page-node-id="958FXOMOFn3KM1ZPetdPCj">抖音来客</option><option data-page-node-id="Iz2bMAcs1c4WcSZCgyTiYy">手工</option><option data-page-node-id="b7dQ3mZpLwE1rKt0Yn2a">示例</option></select></div>
+        <div class="field" data-page-node-id="YqvqW6aAKmXYoOTIlAolps"><label class="label" data-page-node-id="suQ9HD13qFKipYJ5q4VZ04">状态</label><select class="select" id="fStatus" data-page-node-id="Utu9moeuSvoAfwAQblM35O"><option data-page-node-id="9N4ppONo23bwUiBjt7cEHp">全部</option><option data-page-node-id="X7Z9KEortt14ICldAE1x0l">已同步</option><option data-page-node-id="GIneAc5gJV1UQZWq91pnmW">同步中</option><option data-page-node-id="gwINZUmR6pRChoj9e9JaJy">待校对</option><option data-page-node-id="6RJTEp79kg3MzziiGu8hXZ">待核销</option><option data-page-node-id="OI5fs7aCAtq0tUS2Gq8YTm">异常</option></select></div>
+        <div class="field" data-page-node-id="8KeQcxeE0TG3tN4DYf2Gm1"><label class="label" data-page-node-id="wDHrxYkGYf3Cky6a0khdPB">类型</label><select class="select" id="fType" data-page-node-id="ngdhnNSOISjcc4H5Ynq4O8"><option data-page-node-id="wZERhtEvrs4v4zRBdEjvNT">全部</option><option data-page-node-id="iCFGD8DVc7oU2PjY9aEfSe">income</option><option data-page-node-id="RSwmVb4YvaMkTKK0kZGz8i">expense</option></select></div>
+        <div class="field" data-page-node-id="r0BbTa12rf6Y18yKNydUZ4"><label class="label" data-page-node-id="2SWNjSQ5pNTlb1e7fyFZol">日期</label><select class="select" id="fDate" data-page-node-id="icCYDXE8CukBBjd73uO7Sz"><option data-page-node-id="RZkKCi8YzB1wfZV49E2OK4">全部</option><option data-page-node-id="P6H8BKMrEZiI3nBPs878FW">11-28</option><option data-page-node-id="xFXpHtBV2HmKBKLcdnatl8">11-27</option><option data-page-node-id="d3sW7pKq1RfM0vNx9LtY">11-30</option></select></div>
+        <div class="grid2" data-page-node-id="OPRbiYtoNBlxi0Gz34RQrN">
+          <div class="field" data-page-node-id="9VFl5VHbQBE2oSReQpMK5k"><label class="label" data-page-node-id="VERNM8AcjmFLhEHgJteArg">最小金额</label><input class="input" id="fMin" type="number" placeholder="0" data-page-node-id="ZOkbPK6MCZerYcj05BhADn"></div>
+          <div class="field" data-page-node-id="AqE3H0GXGkKiEuahvC4ojB"><label class="label" data-page-node-id="JLOlDAw9ZCGFH3Gb10drlF">最大金额</label><input class="input" id="fMax" type="number" placeholder="不限" data-page-node-id="AbxI9tBQEbVrAsGNONwJt3"></div>
+        </div>
+        <div class="btn-row" data-page-node-id="fXZG1g9GU7KfYqoJfX5Rov">
+          <button class="btn" onclick="applyFilter()" data-page-node-id="uxKUA4C3HItWZLKPMDK0NF">应用筛选</button>
+          <button class="btn gray" onclick="resetFilter()" data-page-node-id="8IgmoY8VjEHrbn3Fe5pZFG">重置</button>
+        </div>
+      </div>
+      <div class="disclaimer" data-page-node-id="5C5SVypMBwc1Lv2VV6VlOz">筛选条件实时作用于 P03 账单流水列表；金额区间按条目金额数值过滤。</div>
+    </section>
+
+    <!-- P06 异常与重复中心 -->
+    <section class="page" data-page="P06" style="display:none" data-page-node-id="pCSbNQX6T89DH3STO5DYMu">
+      <div class="page-head" data-page-node-id="EXGm5HGHZxwaTrcpGiCmUP"><button class="back-btn" onclick="navigate('P02',true)" data-page-node-id="H0WxGSzP8Q9e7wAeGZnBJ8">‹</button><div class="page-title" data-page-node-id="azABuIIfRibiJW590807LV">异常与重复中心</div><button class="head-act" onclick="navigate('P08',true)" data-page-node-id="mHSD5eH3uvODQiydOYUka2">去校对 ›</button></div>
+      <div class="count3" data-page-node-id="INmiZ6JW6iXHENLbo8gfcR">
+        <div class="count-box" data-page-node-id="RRJgbQFkD3egtySqMntcAw"><div class="count-num" data-page-node-id="J6qjVSn2lOlFOsXtG7FRKd">2</div><div class="count-lb" data-page-node-id="lyfNsvHNyq4MFfCzxJOPIS">重复客人</div></div>
+        <div class="count-box" data-page-node-id="VrpZple6IyGErJ3wqUQNUy"><div class="count-num" data-page-node-id="KFMRfBDNofETqcjKRFUzt8">2</div><div class="count-lb" data-page-node-id="Mi7TNGCO6ECj0u07jIvMpo">退款差异</div></div>
+        <div class="count-box" data-page-node-id="qvI5ZmlH6GT20xEUCckBpm"><div class="count-num" id="writeoffCount" data-page-node-id="nVvTjTQgTIMIihSjPPjDSl">1</div><div class="count-lb" data-page-node-id="6t5rp4WNuub9nLckpXtiAn">待核销</div></div>
+      </div>
+      <div id="exceptionList" data-page-node-id="LL0Z09opvicdOBAJlCLhss"></div>
+      <div class="card" data-page-node-id="TAhXH1AYMWsnWjAdVQGBxt"><div class="tiny muted" data-page-node-id="ecqmGGNvWjC8sMJVma5AyE">分类计数为演示推断统计；「忽略」后该条从待处理队列移除，可在账单详情查看状态。</div></div>
+    </section>
+
+    <!-- P07 手动补录 -->
+    <section class="page" data-page="P07" style="display:none" data-page-node-id="4upEZUCy0pa4Br6eMB6t2Q">
+      <div class="page-head" data-page-node-id="nj2G4PyvLZXLh0eC8HYTap"><button class="back-btn" onclick="navigate('P02',true)" data-page-node-id="oE6IPnOzvz6yNg7Pjf48FW">‹</button><div class="page-title" data-page-node-id="tC3DnQTkF2ALHQLpVzg7nf">手动补录</div></div>
+      <div class="card" data-page-node-id="fJZIEUAH3GXgAy42IX2qtd">
+        <div class="seg" id="manualSeg" data-page-node-id="EeHV4vBBZMsyfE7uaefpDC"><button class="on" onclick="setManualType('income')" data-page-node-id="jrG1uaSg8DMy1aepFD9qWX">＋ 收入</button><button onclick="setManualType('expense')" data-page-node-id="Um3BBPHtdEabFJK86YA6AF">− 支出</button></div>
+        <div class="grid2" data-page-node-id="mEcIADQPLWM41Nan4IwfaP">
+          <div class="field" data-page-node-id="fngwQWeDel1qZLihF3kdJH"><label class="label" data-page-node-id="D6dJVaVEEZy4Zv0iq9aDFJ">来源</label><select class="select" id="mSource" data-page-node-id="XApLQCXfqG59BVpyBgTYsO"><option data-page-node-id="YhE9EieLcyl2hWzji1nj1F">手工</option><option data-page-node-id="ZlY0N3XRzA4aQ638ClZnG9">客如云</option><option data-page-node-id="9fAFplM6zQsvqUgyKAHKLk">抖音来客</option></select></div>
+          <div class="field" data-page-node-id="zP4LT2pqWqj3zB7bUh8jVl"><label class="label" data-page-node-id="uLqiEojn5b4g8opwrpvAGB">日期</label><input class="input" id="mDate" value="2026/11/28" data-page-node-id="vCZco7iNUlXN9pG8kUg1Lr"></div>
+        </div>
+        <div class="grid2" data-page-node-id="aju8fxkGebnIJOqmSMuDMo">
+          <div class="field" data-page-node-id="Dg0jiNA0Y11PIrD8mvxycF"><label class="label" data-page-node-id="lVGQS918sef0Wo8W7rycQy">类别</label><select class="select" id="mCategory" data-page-node-id="GamByJteRhDTba4RvE3i2a"></select></div>
+          <div class="field" data-page-node-id="enNf7RCrZxWvu4bvtspNFq"><label class="label" data-page-node-id="JSV11oAjIzn390uBXr9URs">人数</label><input class="input" id="mPeople" placeholder="如有则填，如 3人" data-page-node-id="a7MaSOaI0wAhLK0wYoNnMk"></div>
+        </div>
+        <div class="field" data-page-node-id="4fUIMqEN5oPhJcc6qjiL5s"><label class="label" data-page-node-id="cJAmSZKo3qIFoIfsH82QNm">项目名</label><input class="input" id="mName" placeholder="例如：花炮" data-page-node-id="f9f1iZ6OW7auHHhZxTI6vP"></div>
+        <div class="field" data-page-node-id="PemmTBsmqUmFym1RbBV29y"><label class="label" data-page-node-id="TN7VOv0WT0UOznce1hCsIy">金额</label><input class="input" id="mAmount" type="number" placeholder="0.00" data-page-node-id="sUGtEAgPB0Gdk2iPAvR0TB"></div>
+        <div class="field" data-page-node-id="ZRQuFQ7RsKGd8NUzDOfQK5"><label class="label" data-page-node-id="SsXfuFIIzAa6MlFKG66sB4">备注</label><textarea class="textarea" id="mNote" placeholder="选填"></textarea></div>
+        <label class="perm-item" data-page-node-id="TcEUt6ME8rwWbG9v0Hm1Uy"><span data-page-node-id="vzvIMcxLf4Pa2BYr9b9nj3">标记为异常</span><input type="checkbox" id="mAbnormal" style="width:22px;height:22px;accent-color:var(--st-error)" data-page-node-id="eA6sNGQM9ta0aGuyOIGkNG"></label>
+        <button class="btn block" style="margin-top:14px" onclick="saveManual()" data-page-node-id="bpEi0WlEDuHbgBAopAmv28">保存补录</button>
+      </div>
+    </section>
+
+    <!-- P08 校对认领 -->
+    <section class="page" data-page="P08" style="display:none" data-page-node-id="RPALHGu5dnbcHDunsPh3jV">
+      <div class="page-head" data-page-node-id="oYp0Ub5H7iXLBVyR4GWvY5"><button class="back-btn" onclick="navigate('P02',true)" data-page-node-id="Gdv5YECTSoJGaVx20FQ8w8">‹</button><div class="page-title" data-page-node-id="W9C30KZ7vjdfbX4qKa0vHd">校对认领</div><button class="head-act" onclick="doRefresh()" data-page-node-id="cO8yjGWlKqJI3PhncNSGGP">⟳ 拉取</button></div>
+      <div class="card" data-page-node-id="hIYP7WNePFjo5BfdzGNpWM"><div class="tiny muted" data-page-node-id="wNKPCxo3xTMWoBOKP8QbRr">待校对队列：认领 / 合并 / 标记待核销 / 跳过 均会即时更新状态。</div></div>
+      <div id="reviewList" data-page-node-id="KSCqiJrsjzOjn5Uj0qQfiN"></div>
+    </section>
+
+    <!-- P09 记收入 -->
+    <section class="page" data-page="P09" style="display:none" data-page-node-id="8AYPreKHRZvJ33HMqJS8wu">
+      <div class="page-head" data-page-node-id="QnmKoxY2agoU3dCSxRg2L6"><div style="flex:1" data-page-node-id="o0XNiJFXOHVGC9Ikb1bWf8"><div class="big-title" data-page-node-id="BVqZiAnP0HEFQCDQZEmGdf">记一笔</div><div class="sub-title" data-page-node-id="jAsVGSSlBP1DELH2jqvm4t">现金流方向：收入记绿、支出记红</div></div></div>
+      <div class="seg" id="recordSeg" data-page-node-id="gmrz3TB4NhCH4LXKNw9rrw"><button class="on" onclick="navigate('P09',true)" data-page-node-id="SuLRmqya9sESOspoQt9Lk5">＋ 收入</button><button onclick="navigate('P10',true)" data-page-node-id="7nr7FpRp17l5BoLwLal9Wb">− 支出</button></div>
+      <div class="card" data-page-node-id="W44YaanGjGOqCafRqMkO6B">
+        <div class="field" data-page-node-id="qyzAbeAnl0x2Nf0YHHkQV4"><label class="label" data-page-node-id="2caAv5tCbjiGgGvYUfg8UU">金额</label><input class="input" id="iAmount" type="number" placeholder="0.00" style="font-size:22px;font-weight:800" data-page-node-id="p8KsPLNWhRXHGlaQWhLLSd"></div>
+        <div class="field" data-page-node-id="TML45bJYRDevulnEynzSCI"><label class="label" data-page-node-id="2XiMVmI0080Xb6XVcM5xLX">类别 / 项目</label><select class="select" id="iCategory" data-page-node-id="L7kJ6BmrdifgDdmBw7minl"></select></div>
+        <div class="field" data-page-node-id="yh7n38o4XSNQK2j62iNrlD"><label class="label" data-page-node-id="ejKGJQXtSE1fu74fMf0Z9D">项目名（可覆盖类别）</label><input class="input" id="iName" placeholder="例如：前院3柴火鸡" data-page-node-id="HmL1rCGnnhjHfISNyKuGL4"></div>
+        <div class="grid2" data-page-node-id="5jzAyoXghZ7RxRu1HDF1C5">
+          <div class="field" data-page-node-id="gEOUK1m7sde3SJAyGPbXOx"><label class="label" data-page-node-id="gT4v8eApziQqBKjlCSjZCY">人数</label><input class="input" id="iPeople" placeholder="如 3人" data-page-node-id="CSLkDwgJGXdcFXmWnFmnyd"></div>
+          <div class="field" data-page-node-id="mLrIhVVkemdYoO2ByCs0Vc"><label class="label" data-page-node-id="mSDWhYjA08hklkDgTLuJGp">日期</label><input class="input" id="iDate" value="2026/11/28" data-page-node-id="reau2YYlvgQvCEuhDyGrSs"></div>
+        </div>
+        <div class="field" data-page-node-id="oe6qmvErHeuXIARE0N7kLg"><label class="label" data-page-node-id="4dsPDRHcHaN7JIj1nYnOJF">备注</label><textarea class="textarea" id="iNote" placeholder="选填"></textarea></div>
+        <button class="btn block" onclick="saveRecord('income')" data-page-node-id="FzDUpgZHSauUDrlsZyEJ8R">保存收入</button>
+      </div>
+      <div class="tiny muted" style="text-align:center" data-page-node-id="l5D7XXpxehwhB7nAQiFQMD">记一笔类型切换可直接跳到「记支出」</div>
+    </section>
+
+    <!-- P10 记支出 -->
+    <section class="page" data-page="P10" style="display:none" data-page-node-id="ZZ27FOu5wiLCBsx04KE3Bb">
+      <div class="page-head" data-page-node-id="BxyFsvCioAVGXL2eihxGcD"><div style="flex:1" data-page-node-id="NK3b2eNvpKrfrct8pV5YOJ"><div class="big-title" data-page-node-id="f3Fj1lKRZHlNvWyg6vcOdw">记一笔</div><div class="sub-title" data-page-node-id="RqqTORAdP2blbJfcyQ965V">现金流方向：收入记绿、支出记红</div></div></div>
+      <div class="seg" id="recordSeg2" data-page-node-id="0txhrtisGPJ02GOgmf56Ap"><button onclick="navigate('P09',true)" data-page-node-id="ltSble1dPSaPqe8tmwgrRl">＋ 收入</button><button class="on" onclick="navigate('P10',true)" data-page-node-id="aoCZ17JjWZSOFa1oHi2Xh7">− 支出</button></div>
+      <div class="card" data-page-node-id="XibcoA8kKPuIzMfR8i6UWh">
+        <div class="field" data-page-node-id="WjKg136jNtTyRrvNXP190i"><label class="label" data-page-node-id="tBdeAJFsVM1Ac14GuL1tzX">金额</label><input class="input" id="oAmount" type="number" placeholder="0.00" style="font-size:22px;font-weight:800" data-page-node-id="NO9B9RfGqwn16fpI3gTcCu"></div>
+        <div class="field" data-page-node-id="skxJwzbXVB59FLc2dbfBIY"><label class="label" data-page-node-id="wGtNpCIqV0h8ejdAMSsSMd">类别 / 项目</label><select class="select" id="oCategory" data-page-node-id="Hhzc0mbCJUpgJjyJL4tbEX"></select></div>
+        <div class="field" data-page-node-id="bhGbHVrQgiBIO5TqYmgRc4"><label class="label" data-page-node-id="5wlWBG6DVnzltVPjnqzLaS">项目名（可覆盖类别）</label><input class="input" id="oName" placeholder="例如：买菜" data-page-node-id="Aispi5fJZAHT92UYprbSlf"></div>
+        <div class="grid2" data-page-node-id="jmKUOxwdU5w3ncTiczb267">
+          <div class="field" data-page-node-id="xRlDCXAw16LEUa5w49HFS3"><label class="label" data-page-node-id="oEop1oPWCiRNAMBEaBrOd7">人数</label><input class="input" id="oPeople" placeholder="选填" data-page-node-id="7VcTTyStCdPKZMM9mRqMLq"></div>
+          <div class="field" data-page-node-id="CVybxy8jS2DHhLLJq0tnVM"><label class="label" data-page-node-id="Y6VZWj6ERsx50PoSoQJ1eq">日期</label><input class="input" id="oDate" value="2026/11/28" data-page-node-id="Q3KaKwbw3Vx8QE5LQFFGIO"></div>
+        </div>
+        <div class="field" data-page-node-id="O36EaVb1AFnUjOUdrEG824"><label class="label" data-page-node-id="v4C0agv3oorNKoNDTYaVch">备注</label><textarea class="textarea" id="oNote" placeholder="选填"></textarea></div>
+        <button class="btn block warn" onclick="saveRecord('expense')" data-page-node-id="EJSqFM8jaNkI9yLnMlAcFL">保存支出</button>
+      </div>
+      <div class="tiny muted" style="text-align:center" data-page-node-id="8UoCgksXmGyCHyMcMuZ1qn">记一笔类型切换可直接跳到「记收入」</div>
+    </section>
+
+    <!-- P11 分类管理 -->
+    <section class="page" data-page="P11" style="display:none" data-page-node-id="0rVv8PxtxGhheRGXgeFyf7">
+      <div class="page-head" data-page-node-id="yuECkhpq26xysCPwVHU9cp"><button class="back-btn" onclick="navigate('P09',true)" data-page-node-id="2vO2jBWhrYCEGL1vzmUDmu">‹</button><div class="page-title" data-page-node-id="Ihly47JCYuXkFPOcO9olYU">分类管理</div></div>
+      <div class="card" data-page-node-id="Fh2J0ohfPPJiUBE5txtb50">
+        <div class="card-head" data-page-node-id="pag2KUICONUvywVxE6Fq8T"><span class="card-title" data-page-node-id="ZDJh7qSvbQNUvnEoYEgl9z">收入类别</span><span class="tiny muted" id="icCount" data-page-node-id="oVuGrN2MVDxE6JrvSWXv3m">—</span></div>
+        <div class="chips" id="incomeCatList" data-page-node-id="FCAv3gfWgFfYFIszrb5ZXR"></div>
+        <div style="display:flex;gap:8px;margin-top:10px" data-page-node-id="XEzt0N6mVDh2rIEJJp2FoT"><input class="input" id="newIncomeCat" placeholder="新增收入类别" data-page-node-id="JNRL3O9NWrhV59VddRUFLu"><button class="btn" style="flex:0 0 72px;padding:0" onclick="addCategory('income')" data-page-node-id="4r5CAhRQi5yF7KgKh629Ar">添加</button></div>
+      </div>
+      <div class="card" data-page-node-id="pMhJv9jCrmL6zrJKXTPOhP">
+        <div class="card-head" data-page-node-id="M5rPW2rTIgB6GkEYDrVNai"><span class="card-title" data-page-node-id="FqP5GZjgwaUESlhV1hwSy0">支出类别</span><span class="tiny muted" id="ecCount" data-page-node-id="UseapEFPcdtGtzeB8k1Zk8">—</span></div>
+        <div class="chips" id="expenseCatList" data-page-node-id="uLZxAmpEkd4PjCpMdT0lQN"></div>
+        <div style="display:flex;gap:8px;margin-top:10px" data-page-node-id="mcEmxREOQPQ2pqUMHjuJYk"><input class="input" id="newExpenseCat" placeholder="新增支出类别" data-page-node-id="Q3aZ6w5WGgHxG3XZyEDWCr"><button class="btn warn" style="flex:0 0 72px;padding:0" onclick="addCategory('expense')" data-page-node-id="2EHKFUKtfAg9aG7yQ9YGB4">添加</button></div>
+      </div>
+      <div class="disclaimer" data-page-node-id="zFDTBjikxFQZv0YyPpCA6B">新增分类保存在本地页面状态，并同步到补录 / 记账表单的下拉选项（刷新浏览器后恢复样例）。</div>
+    </section>
+
+    <!-- P12 账单编辑 -->
+    <section class="page" data-page="P12" style="display:none" data-page-node-id="14aipJ7LEbc5FBHurGhw9P">
+      <div class="page-head" data-page-node-id="vqMOLklSo1ZPEmGLjIrZYA"><button class="back-btn" onclick="navigate('P04',true)" data-page-node-id="sgFE1yK05liqjB733LYumG">‹</button><div class="page-title" data-page-node-id="Abc95xgJ7ceg0pPdPOodBo">编辑账单</div><button class="head-act" onclick="navigate('P04',true)" data-page-node-id="3DNGOzC4Wx4m1Xtb5CVmaD">取消</button></div>
+      <div class="card" data-page-node-id="xyoywHp5dT4bVfCpADT9dv">
+        <div class="field" data-page-node-id="olaJMIYFbNcQCY1fxb1N2D"><label class="label" data-page-node-id="u4P5yuvsUGrDpj9IKqZtLC">项目名</label><input class="input" id="eName" oninput="renderDiff()" data-page-node-id="5cDhC5A8bxvcOio3gADB32"></div>
+        <div class="field" data-page-node-id="Wk2QsPudsJYcQREA8bKcg1"><label class="label" data-page-node-id="TJSAJt2Fq1bkKiKpm1ZKyx">类别</label><select class="select" id="eCategory" onchange="renderDiff()" data-page-node-id="JGHdYvyRRhE9XmpoANtDgu"></select></div>
+        <div class="grid2" data-page-node-id="IAprmFWOAeCk0fakPjMWto">
+          <div class="field" data-page-node-id="pKkOkXCCbuAEFncSz4xEIr"><label class="label" data-page-node-id="ENetgz3OoS7024aU9pRHBq">人数</label><input class="input" id="ePeople" oninput="renderDiff()" data-page-node-id="DcmCs0fPDODhuAmwkbBjCA"></div>
+          <div class="field" data-page-node-id="NalCFFykkNYdxwJ6sXM56E"><label class="label" data-page-node-id="ZeaKYrTgdB38eY4O68qXU7">金额</label><input class="input" id="eAmount" type="number" oninput="renderDiff()" data-page-node-id="oz2ynn1K7Hd438f5qBqd1O"></div>
+        </div>
+        <div class="field" data-page-node-id="w4NnczEPeo13szgN4KA6j4"><label class="label" data-page-node-id="kJnKPTuFsq9Qd2WXekt2h9">备注</label><textarea class="textarea" id="eNote" oninput="renderDiff()"></textarea></div>
+        <div class="card-title" style="margin-bottom:4px" data-page-node-id="ftOqF3SzD59DgI7EFQCD0N">变更对比</div>
+        <div class="diff" id="editDiff" data-page-node-id="yvXI1vjKcny9G5NoKQ6SS0">尚未修改任何字段</div>
+        <button class="btn block" style="margin-top:14px" onclick="saveEdit()" data-page-node-id="Zl2dswk4gT3GOG1mXNp4um">保存并写入操作日志</button>
+      </div>
+      <div class="tiny muted" data-page-node-id="6Ag2ynDWSrcXGL2kfjnlGw">保存后可在账单详情的「操作留痕」看到<span id="editActor">店长-王</span>的编辑记录。</div>
+    </section>
+
+    <!-- P13 日报 -->
+    <section class="page" data-page="P13" style="display:none" data-page-node-id="Kwhq1aDSDsIESgxAPHqYvW">
+      <div class="page-head" data-page-node-id="a56lrwtI38ofaGk2HTxftl"><div style="flex:1" data-page-node-id="SWuNuIdJONWH66InyEX4Sz"><div class="big-title" data-page-node-id="MEcfM9QIIKEqHYEUMUHoPk">数据报表</div><div class="sub-title" data-page-node-id="5VCWlexRbkFJObbWbKQWs1">按日 / 按月查看经营构成</div></div><button class="head-act" onclick="exportCSV('report')" data-page-node-id="nIfp4FYRypOAoA2H9Lf5jn">⇩ 导出</button></div>
+      <div class="seg" data-page-node-id="ozf01VtDp0Tgn4vRVNtzEU"><button class="on" onclick="navigate('P13',true)" data-page-node-id="rIViwA33TIlu1whwdHCqJd">日报</button><button onclick="navigate('P14',true)" data-page-node-id="FCUo2C1hkjzQnYxYdVTN1A">月报</button></div>
+      <div class="seg" id="daySeg" data-page-node-id="yBfY9qNELjOrG2M974x9y3"><button class="on" onclick="setReportDay('2026/11/28')" data-page-node-id="VGs0xDCI3rt0L8q4vPwz0E">11/28</button><button onclick="setReportDay('2026/11/27')" data-page-node-id="ZrNKBZtutK5jgcWxIhgkxd">11/27</button></div>
+      <div id="dailyBody" data-page-node-id="nsiWFveZvaERIQXedmpQGi"></div>
+      <div class="disclaimer" data-page-node-id="s1FH9AZqCGHXBdh0MDOAQq">净额为派生字段；金额与项目来自账单样例，来源与同步状态为演示推断。</div>
+    </section>
+
+    <!-- P14 月报 -->
+    <section class="page" data-page="P14" style="display:none" data-page-node-id="WkOT1bbAFuHrSjAFghxHvu">
+      <div class="page-head" data-page-node-id="ahtdNACmsfLzrkEVGBGz8z"><button class="back-btn" onclick="navigate('P13',true)" data-page-node-id="XBsTjAQMr1ol79gtK5DMdk">‹</button><div style="flex:1" data-page-node-id="ZEk0ZS7PwNpadq5Yjk6Fht"><div class="big-title" data-page-node-id="hGmqMLgzgOlgQVim9ATU2r">月报 · 2026/11</div><div class="sub-title" data-page-node-id="0vYvfZybZEiJdYxB6su3UM">样例两日合计</div></div><button class="head-act" onclick="exportCSV('report')" data-page-node-id="qqbdAbTXt7NfUoSq3FuEYx">⇩ 导出</button></div>
+      <div class="seg" data-page-node-id="5eSlJM7yQMqXyzdnr3TAgu"><button onclick="navigate('P13',true)" data-page-node-id="7jeMkYrNEzVzeeOcYanYcy">日报</button><button class="on" onclick="navigate('P14',true)" data-page-node-id="SnSnhBCbYchxiNUC1fkDHd">月报</button></div>
+      <div id="monthlyBody" data-page-node-id="sEDAhGlOZuuPDYyXxbNa9U"></div>
+      <div class="disclaimer" data-page-node-id="KTPwN3oICzY8WsgusRBs9T">月度聚合仅含样例提供的 11/27、11/28 两日，净额标注「派生」。</div>
+    </section>
+
+    <!-- P15 经营数据概览 -->
+    <section class="page" data-page="P15" style="display:none" data-page-node-id="YslGN5SCgysSFVCmiGKNAZ">
+      <div class="page-head" data-page-node-id="uxi6vB3FUIUHvCQAGDenKD"><button class="back-btn" onclick="navigate('P13',true)" data-page-node-id="QN8Ke2298G3j2Qc0MihIqF">‹</button><div style="flex:1" data-page-node-id="kIh78j9z8f8aQxHPglMeBF"><div class="big-title" data-page-node-id="fBXbIzDxzvbKy6eXfYXiFa">经营概览</div><div class="sub-title" data-page-node-id="glLPu3KuDSw4ZqrAHFElJb">2026/11/27 — 11/28</div></div><button class="head-act" onclick="exportCSV('report')" data-page-node-id="gk8bB836FQ9STdSugRlnlK">⇩ 导出</button></div>
+      <div id="overviewStats"></div>
+      <div class="card" data-page-node-id="S3SYlhznM8B0ZYeJ6OozOS">
+        <div class="focus-accent"></div>
+        <div class="card-head" data-page-node-id="L4foFUm9QW1KD5HZ2oJPJh"><span class="card-title" data-page-node-id="q01CdyPMvWSNUSLEC0B3Er">收入 / 支出趋势</span><span class="focus-badge">📊 经营重点</span></div>
+        <div id="trendChart"></div>
+        <div style="display:flex;gap:14px;font-size:11px;color:#5B616C;margin-top:4px" data-page-node-id="ibqjNYjKWl5f4BT1FHHTkP">
+          <span data-page-node-id="1wdTGBAuJ5b7YFDQOZPI9N"><i style="display:inline-block;width:11px;height:11px;background:linear-gradient(90deg,#0FB98A,#17876B);border-radius:3px" data-page-node-id="Qspk8GOOEh8Gld19RAYXxW"></i> 收入</span>
+          <span data-page-node-id="CB96xPrpx20W5p677itHOC"><i style="display:inline-block;width:11px;height:11px;background:linear-gradient(90deg,#FF6B5E,#C0453B);border-radius:3px" data-page-node-id="gktgK99IEhVsOZp6qGUckR"></i> 支出</span>
+          <span class="muted" data-page-node-id="Qe7j2rk71F9YWpZEi4Np">柱高按实算金额等比</span>
+        </div>
+      </div>
+      <div class="card" data-page-node-id="RruHEUz8BBAHXhOwRA6DOn">
+        <div class="card-head" data-page-node-id="OwDZLP5jeog8ikB0wpehuD"><span class="card-title" data-page-node-id="0mcBm7evE7xOhCs7m7PpGY">来源占比</span><span class="tiny muted" id="sourceShareNote" data-page-node-id="Ta5aYUhC6qHHcbVGVfOezg">按账单来源实算</span></div>
+        <div id="sourceShare"></div>
+      </div>
+      <div class="card" data-page-node-id="mGSXsjLpqqFugc6sJgOtgv">
+        <div class="card-head" data-page-node-id="Id1SCzNxEtbppCxz2KGj65"><span class="card-title" data-page-node-id="5heBLIs55iv3f2QrB18wuI">品类排行 · 收入</span></div>
+        <div id="overviewRank" data-page-node-id="vDZIVnKeTG1fC33KkAbJ18"></div>
+      </div>
+      <div class="card" data-page-node-id="bVq8LmTz2PnR7sWd5YcK">
+        <div class="card-head"><span class="card-title">支出构成排行</span><span class="tiny muted">样例 + 示例工资（如已计入）</span></div>
+        <div id="overviewExpenseRank"></div>
+      </div>
+      <div class="card" data-page-node-id="Ouk23yv2ZnKwJNpoa0yexM"><div class="tiny muted" data-page-node-id="DPjKhdQX8D0K5XKr5CsJea">现金流配色语义：收入绿 / 支出红只表示资金流入流出方向，与股市红涨绿跌无关。</div></div>
+    </section>
+
+    <!-- P16 员工列表 -->
+    <section class="page" data-page="P16" style="display:none" data-page-node-id="47751kji55iHOpFnHR3oII">
+      <div class="page-head" data-page-node-id="3RP0HPQE0NMxAK25aR8ii8"><div style="flex:1" data-page-node-id="w8nj9CFaYz8Bh9ekSOwNFL"><div class="big-title" data-page-node-id="RVDwXxVBc3WmF1wEsHPmeO">员工与权限</div><div class="sub-title" id="staffCount" data-page-node-id="lAuu563jDhFbGifn4POqob">—</div></div><button class="head-act" onclick="navigate('P18',true)" data-page-node-id="sKOHVXUxMSlg6w509GwWW7">设置</button></div>
+      <input class="input" id="staffSearch" placeholder="⌕ 搜索员工姓名 / 角色" oninput="renderStaff()" data-page-node-id="uOxEcI25F4jSZEycAvvNff">
+      <div style="height:10px" data-page-node-id="R80pAfnkdaIYaG36TghSBu"></div>
+      <div class="card" data-page-node-id="8WYgUbdozrCCI2pUFcz9Qa">
+        <div class="card-head" data-page-node-id="CHu7OdcRBAfoNr6y6ghKXH"><span class="card-title" data-page-node-id="L9u6JTdGMNMWz3e8eSrFGm">成员列表</span><span class="tiny muted" data-page-node-id="lshTmGGmBVgG3zUFVlE5cs">姓名为示例</span></div>
+        <div class="salary-subtotal" id="salarySubtotal">本月工资合计 ¥19,000（示例 · 未计入支出）</div>
+        <div id="staffList" data-page-node-id="OBoS0gkbVywOPco2XqEwPr"></div>
+        <div style="display:flex;gap:8px;margin-top:12px" data-page-node-id="sizzEDnAFFOhu4HlTTf1lO">
+          <input class="input" id="newStaffName" placeholder="新增员工姓名（示例）" data-page-node-id="XnPcoiheOBWU3e8mmhpNj1">
+          <button class="btn" style="flex:0 0 68px;padding:0" onclick="addStaff()" data-page-node-id="wINqoeEpaWJ0dLMCO6RTGl">添加</button>
+        </div>
+      </div>
+      <div class="disclaimer" data-page-node-id="Kb4M7lHmhk1txwwj8R2qyn">员工姓名与角色为示例数据；权限摘要由 P17 权限矩阵即时计算。</div>
+    </section>
+
+    <!-- P17 员工详情权限 -->
+    <section class="page" data-page="P17" style="display:none" data-page-node-id="67rQXYyrekmoMNF2ENcn5s">
+      <div class="page-head" data-page-node-id="7MCWA850VxaMdUP5MkXCwe"><button class="back-btn" onclick="navigate('P16',true)" data-page-node-id="3K9S1hFLG4sg66KCeRQ0TG">‹</button><div class="page-title" data-page-node-id="wmKQjbei2hIgeH4tzwsFzr">员工详情与权限</div></div>
+      <div class="card" data-page-node-id="zLAMVRvmdHcFnF2CnVrEA8">
+        <div class="staff-row" style="border:0;padding:0" data-page-node-id="NOH5B1qSyn6ekZBY76JROA">
+          <div class="avatar" id="staffAvatar" data-page-node-id="yw5N24eqBQ5uZdimcx0bnh">王</div>
+          <div class="staff-info" data-page-node-id="hpozGGSgTV3sHSjH37HC1Z"><div class="staff-name" id="staffDetailName" data-page-node-id="SOi3aSFFIm17tTMEiiOlIy">—</div><div class="tiny muted" data-page-node-id="4M8e3XaziOA8WnigcgulDp">示例员工</div></div>
+        </div>
+        <div class="field" style="margin-top:12px" data-page-node-id="m6xhqoMkoikMLAo0UYH5xL"><label class="label" data-page-node-id="8klbLycNPOF8qZL7aOzDcg">角色</label><select class="select" id="staffRole" onchange="changeRole()" data-page-node-id="MdEdlo029y4LPwpG1FhKz9"><option data-page-node-id="3xSI6kzWdGqoOkdul9IdKY">店长</option><option data-page-node-id="VjXiPYIQ7DeNlzeTErJoa1">收银</option><option data-page-node-id="hPNBvuL9KlE7UURJo74EsG">后厨</option></select></div>
+        <div class="tiny muted" data-page-node-id="RnG4hzXmC2KvqpGwbT2fMm">角色权限为角色级配置，勾选后同角色员工同步生效，并返回 P16 更新摘要。</div>
+      </div>
+      <div class="card salary-input-card" data-page-node-id="cW8nKp2ZqLd6vYt4HsB">
+        <div class="card-head"><span class="card-title">工资信息 <span class="badge ph">示例</span></span><span class="tiny muted">非账单样例数据</span></div>
+        <div class="grid2">
+          <div class="field"><label class="label" for="salaryInput">月薪金额（元）</label><input class="input" id="salaryInput" type="number" min="0" step="1" placeholder="示例金额"></div>
+          <div class="field"><label class="label" for="salaryMonthInput">归属月</label><input class="input" id="salaryMonthInput" placeholder="2026/11"></div>
+        </div>
+        <div class="field"><label class="label" for="payDayInput">发薪日</label><input class="input" id="payDayInput" placeholder="2026/11/30"></div>
+        <label class="perm-item"><span>计入支出 <span class="tiny muted">（勾选后写入账单流水）</span></span><input type="checkbox" id="salaryIncludedInput" style="width:22px;height:22px;accent-color:var(--st-check)"></label>
+        <button class="btn block warn" style="margin-top:12px" onclick="saveStaffSalary()" data-page-node-id="p3mR6tYvKc1QwZ8nBsJ">保存工资（示例）</button>
+        <div class="tiny muted" style="margin-top:8px">示例，非账单样例数据；税前、不含社保（原型假设）。</div>
+      </div>
+      <div class="card" data-page-node-id="SGzP5YakQNqLaq9bck2MaM">
+        <div class="card-head" data-page-node-id="gvhdltFubEHEYEB1bT8qTC"><span class="card-title" data-page-node-id="4gOjngUZu33U28MSO14J0C">权限矩阵</span><span class="tiny muted" id="permSummary" data-page-node-id="DUA4USsc0R1uJGYREWPiBt">—</span></div>
+        <div id="permList" data-page-node-id="AjN77IBuFpHsiDjcL7WVBR"></div>
+        <button class="btn block" style="margin-top:14px" onclick="navigate('P16',true)" data-page-node-id="s0CcgmmoC9hhs3Ol5dOBAt">完成 · 返回员工列表</button>
+      </div>
+    </section>
+
+    <!-- P18 个人设置 -->
+    <section class="page" data-page="P18" style="display:none" data-page-node-id="VFZpIlPV1lUGNhx6Hb1bXA">
+      <div class="page-head" data-page-node-id="0KUQphA0OP7raY423VXjSq"><button class="back-btn" onclick="navigate('P16',true)" data-page-node-id="ZKts0hk8FeC2KtdYTiFdlI">‹</button><div class="page-title" data-page-node-id="qm43kvE08HFJn9VrPWkwTF">个人设置</div></div>
+      <div class="card" data-page-node-id="HhGpUZZr2m4LyBHaKfm7id">
+        <div class="staff-row" style="border:0;padding:0" data-page-node-id="HBqC3YDM8WNZeJEHGIny2H"><div class="avatar" data-page-node-id="7fFVOT7W3Ikn3XuzR91ys0"><span id="myAvatar">王</span></div><div class="staff-info" data-page-node-id="gE26I4IE7HTllEQtNS35OX"><div class="staff-name" data-page-node-id="geBm0VXtlpmizVnBk01XBJ"><span id="myName">店长-王</span></div><div class="tiny muted" data-page-node-id="MIP88r30ZkDpVvlADAaOM6">账号 ID：demo_001 · 本机账号</div></div></div>
+      </div>
+      <div class="card" data-page-node-id="FNF3Rfl1iC68oP9cEcpqVc">
+        <div class="card-head" data-page-node-id="3yHFFavRN5zIgld82hxPa4"><span class="card-title" data-page-node-id="3tfrKZJvjs23UAPLwJJ3Dx">消息通知</span></div>
+        <div class="set-row" data-page-node-id="Le0YOi1PM30TZfJNfxA3ms"><span data-page-node-id="Mf5PZpGXTBElKKUevdwYbr">异常账单提醒</span><div class="switch on" onclick="toggleSwitch(this,'异常账单提醒')" data-page-node-id="wNBfQpt8RNLUG2vV2gdfH7"></div></div>
+        <div class="set-row" data-page-node-id="3Z4puVbKxQrbSWZbYuErOM"><span data-page-node-id="hno2lbJzL3BAqxF2QXtERm">每日日报推送</span><div class="switch on" onclick="toggleSwitch(this,'每日日报推送')" data-page-node-id="CKUUzvLwLeA11fR1vN4foJ"></div></div>
+        <div class="set-row" data-page-node-id="UaXmJv3K4E7151ByZChE27"><span data-page-node-id="7d1Qpmt3M47j3UgHKdxPqF">同步失败提醒</span><div class="switch on" onclick="toggleSwitch(this,'同步失败提醒')" data-page-node-id="P9iLMxeFPX0rfZzT60XHFE"></div></div>
+      </div>
+      <div class="card" data-page-node-id="bRMR92bd6ztsitdC22mjmD">
+        <div class="card-head" data-page-node-id="3ZTAKR3NHWFs44JFvZPc7A"><span class="card-title" data-page-node-id="VhofKvlNTImsDvWdJrnNNn">同步设置</span></div>
+        <div class="set-row" data-page-node-id="PEHUQEOITNgF7jYR8SBAJT"><span data-page-node-id="DA541WGh72xaGp49o5CVkM">自动同步</span><div class="switch on" onclick="toggleSwitch(this,'自动同步')" data-page-node-id="VoWajmXQzM9BhBCMxyvUaw"></div></div>
+        <div class="set-row" data-page-node-id="ianzJQ0FMA19GQUBK9NaEy"><span data-page-node-id="hew8NYHk7u9uXPHLrkuMCL">同步频率</span><select class="select" style="width:130px" id="syncFreq" onchange="toast('同步频率已设为：'+this.value)" data-page-node-id="Kf3D1Fc1p41A10SU9BjAB9"><option data-page-node-id="Fben1ToOOUeAvg2xDF9tlf">每 15 分钟</option><option data-page-node-id="ii3XKEHJN6Hi5tZYDGqZuC">每小时</option><option data-page-node-id="nJ30YhNUGUj2r3tS1l6SoQ">仅手动</option></select></div>
+        <button class="btn ghost block" style="margin-top:10px" onclick="doRefresh()" data-page-node-id="VSsIvD0h4sTN5FodxUzbqL">⟳ 立即同步</button>
+      </div>
+      <div class="card" data-page-node-id="ZZ3jirUczzZYFDg4VZ2htp">
+        <div class="card-head" data-page-node-id="lch0D2fahHmjnVWj9NWjA3"><span class="card-title" data-page-node-id="GlyRmb29RVVvDRHZQf8QIM">配色语义说明</span></div>
+        <div class="stat2" data-page-node-id="WkMn33YUANc1EBeq3bC0Ko">
+          <div class="stat-box in" data-page-node-id="Ot2K9H9pWDEW1gIGwYVhFL"><div class="stat-label" data-page-node-id="S0CEiPpowqEFDn2ceQL7rf">＋ 收入 · 绿</div><div class="tiny" style="margin-top:4px" data-page-node-id="StdWR7B9tz2w3VsCDeaXcT">资金流入</div></div>
+          <div class="stat-box out" data-page-node-id="WjyKw6d2hy0P2Rieh8USP3"><div class="stat-label" data-page-node-id="v6Cr5FtPxn4F9aljbADf9B">− 支出 · 红</div><div class="tiny" style="margin-top:4px" data-page-node-id="Wn6gYYHoE5us8DrZq84NYz">资金流出</div></div>
+        </div>
+        <div class="tiny muted" style="margin-top:10px" data-page-node-id="Ev5bQawQRamDgTEY68OPBm">收入绿 / 支出红表示现金流方向，与股市「红涨绿跌」无关，请勿按股市习惯解读。</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">数据管理</span><span class="tiny muted">本地保存 · 离线可用</span></div>
+        <div class="tiny muted" style="margin-bottom:10px">账单、员工、分类、权限等改动已自动保存在本机浏览器；清除浏览器数据会一并清除。</div>
+        <div class="btn-row" style="margin-bottom:10px">
+          <button class="btn ghost" onclick="exportBackup()">⇩ 导出 JSON 备份</button>
+          <button class="btn gray" onclick="document.getElementById('backupFileInput').click()">⇧ 导入备份</button>
+        </div>
+        <input type="file" id="backupFileInput" accept="application/json,.json" style="display:none" onchange="importBackup(this)">
+        <button class="btn block" onclick="startFresh()" style="margin-bottom:10px">✎ 清空样例，开始记我的账</button>
+        <button class="btn warn block" onclick="resetDemoData()">↺ 重置演示数据</button>
+        <div class="tiny muted" style="margin-top:8px">「清空样例」只删样例账单与操作日志，保留你的身份、分类和员工；导入会覆盖当前全部业务数据，建议先导出备份。</div>
+      </div>
+      <button class="btn warn block" onclick="navigate('P01',true)" data-page-node-id="bQhTlIQHbxLHlp5txV3Dxc">退出登录</button>
+      <div class="disclaimer" data-page-node-id="wfqlzR6FxfZoiqKWrxMJR4">原型说明：金额与项目来自账单样例；来源、同步状态、异常标记与操作人为演示推断字段，不代表平台真实数据。</div>
+    </section>
+
+  </div><!-- /app-body -->
+
+  <!-- 底部 Tab（常驻） -->
+  <div class="tabbar" id="tabbar" data-page-node-id="G1BEo2ducP3m71PPmvcpEE">
+    <button class="tab" data-tab="P02" onclick="navigate('P02',true)" data-page-node-id="lKhgj991iFk7KfQHGxbiOt">
+      <svg viewBox="0 0 24 24" data-page-node-id="O7hO6OuSLlzcg9Qr2ySaYx"><path d="M3 10.5 12 3l9 7.5" data-page-node-id="iMlw5T76jKJHmGsYikljDX"/><path d="M5 10v10h14V10" data-page-node-id="ClBNrIDVDJF5GCITFpO7l9"/><path d="M9 20v-6h6v6" data-page-node-id="yDnacra4SeocivDjMHpEUf"/></svg><span data-page-node-id="2cV4ZlrsjLJaPGJ9WhQwrU">工作台</span>
+    </button>
+    <button class="tab" data-tab="P03" onclick="navigate('P03',true)" data-page-node-id="PfPZTIoLd8ja7qLoGXSexv">
+      <svg viewBox="0 0 24 24" data-page-node-id="3p3dW5TVuphQIQ1xiPcCLf"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2z" data-page-node-id="YkaIdAFll5vFlm7ufhcRZy"/><path d="M8 8h8M8 12h8M8 16h5" data-page-node-id="wiZ6aRjQdjI1ABb8bZsNYO"/></svg><span data-page-node-id="JY6oqiyOK4bre4WfDbaI53">账单</span>
+    </button>
+    <button class="tab" data-tab="P09" onclick="navigate('P09',true)" data-page-node-id="oz0jqdY7ryEZZFuxhhpNPj">
+      <svg viewBox="0 0 24 24" data-page-node-id="GPN11VykRZyiyHUkbMKes1"><circle cx="12" cy="12" r="9" data-page-node-id="0CvFnc9au8V2BTHsHJQTsQ"/><path d="M12 8v8M8 12h8" data-page-node-id="DdYoF3Duy7krJapzNnqeLb"/></svg><span data-page-node-id="RGMKADuWpIDk7fYBe3R8wA">记账</span>
+    </button>
+    <button class="tab" data-tab="P13" onclick="navigate('P13',true)" data-page-node-id="gxDEfPnMkVFqO2sgYTpSHt">
+      <svg viewBox="0 0 24 24" data-page-node-id="j2zevd4WFBB9vaFanN3PzI"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" data-page-node-id="rFiXqnQvTcSkSHO3RhxPAZ"/></svg><span data-page-node-id="BHiBbwCKNK4jrQ3fg4NLmH">数据</span>
+    </button>
+    <button class="tab" data-tab="P16" onclick="navigate('P16',true)" data-page-node-id="G1v2qT8mvP5MnE9X3xYS8N">
+      <svg viewBox="0 0 24 24" data-page-node-id="WUttlbf7LT6XC3E2HJOGiR"><circle cx="12" cy="8" r="4" data-page-node-id="D4gEwJCkGbgyrEepfG8uzD"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6" data-page-node-id="StdO56wBJirw1XiUyGj8ID"/></svg><span data-page-node-id="4oCFI8WVDiqGpIhvLhUGHa">我的</span>
+    </button>
+  </div>
+
+  <div class="toast" id="toast" data-page-node-id="KWcNHjngdjWicuDNjx3IHO"></div>
+</div><!-- /phone -->
+</div><!-- /stage -->
+
+<script>
+/* ============================================================
+   4. 样例数据（金额 / 日期 / 项目名逐字使用）
+   ============================================================ */
+const INCOME_CATS = ['米饭大类','米线小碗','碗碗羊肉','前院柴火鸡','厅柴火鸡','包厢火锅','线上套餐','抖音结算','羊肉汤锅','佛锅串'];
+const EXPENSE_CATS = ['电费','买鸡','魔芋','饵块','凉粉','豆腐','香菜','蒜','洋芋瓜','四季豆','蘑菇','青菜','青椒','南瓜叶','小酥肉','肥肠','红薯粑粑','红烧肉','麒麟瓜','香骨','过路费','买菜','窝窝头','鞋子','洗洁精','菜籽油','高压锅','花篮','花炮','卤肉','白糖','员工工资'];
+const TOTALS = {
+  '2026/11/28': {income:'¥6,853.65', expense:'¥5,319.00', net:'¥1,534.65'},
+  '2026/11/27': {income:'¥5,674.00', expense:'¥5,196.00', net:'¥478.00'},
+  '2026/11':    {income:'¥12,527.65', expense:'¥10,515.00', net:'¥2,012.65'}
+};
+/* ★ EDIT-MOD：金额一律从账单实算。TOTALS 仅作为设计稿基准留存，不再参与任何渲染，
+   否则用户记了新账、数字却不动，等于假数据。 */
+function todayStr(){
+  const d=new Date();
+  return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');
+}
+/** scope 支持 'YYYY/MM/DD'（某日）、'YYYY/MM'（某月）、'today' */
+function inScope(date,scope){
+  if(scope==='all') return true;
+  if(!date) return false;
+  if(scope==='today') return date===todayStr();
+  if(scope.length===7) return date.slice(0,7)===scope;
+  return date===scope;
+}
+function calcScope(scope){
+  let inc=0, exp=0;
+  state.bills.forEach(b=>{
+    if(!inScope(b.date,scope)) return;
+    const v=Number(b.val)||0;
+    if(b.type==='income') inc+=v; else exp+=v;
+  });
+  return {income:inc, expense:exp, net:inc-exp};
+}
+/** 数据里最近的一天；没有数据时回落到真实今天 */
+function latestDate(){
+  if(!state.bills.length) return todayStr();
+  return state.bills.map(b=>b.date).filter(Boolean).sort().reverse()[0];
+}
+function latestMonth(){ return latestDate().slice(0,7); }
+/** 按类别汇总，用于收入/支出排行（实算，随记账变化） */
+function rankByCategory(scope,type,limit){
+  const m={};
+  state.bills.forEach(b=>{
+    if(b.type!==type||!inScope(b.date,scope)) return;
+    const k=b.category||b.name||'其他';
+    m[k]=(m[k]||0)+(Number(b.val)||0);
+  });
+  return Object.keys(m).map(k=>({name:k,amt:fmtMoney(m[k]),val:m[k]}))
+    .sort((a,b)=>b.val-a.val).slice(0,limit||5);
+}
+const seedBills = [
+  {id:'b01',date:'2026/11/28',type:'income',name:'抖音结算',amt:'¥871.65',val:871.65,source:'抖音来客',status:'已同步',category:'抖音结算',people:'',note:''},
+  {id:'b02',date:'2026/11/28',type:'income',name:'前院3柴火鸡',amt:'¥226',val:226,source:'客如云',status:'已同步',category:'前院柴火鸡',people:'',note:''},
+  {id:'b03',date:'2026/11/28',type:'income',name:'厅6,8-10人线上套餐',amt:'¥800',val:800,source:'抖音来客',status:'已同步',category:'线上套餐',people:'',note:'',hot:true},
+  {id:'b04',date:'2026/11/28',type:'income',name:'厅6柴火鸡',amt:'¥294',val:294,source:'客如云',status:'待校对',category:'厅柴火鸡',people:'',note:'中午重复客人208已退',inQueue:true},
+  {id:'b05',date:'2026/11/28',type:'income',name:'厅1,3-5人线上套餐',amt:'¥0',val:0,source:'抖音来客',status:'待核销',category:'线上套餐',people:'',note:'',hot:true,inQueue:true},
+  {id:'b06',date:'2026/11/28',type:'income',name:'前院3柴火鸡',amt:'¥1,300',val:1300,source:'客如云',status:'已同步',category:'前院柴火鸡',people:'',note:''},
+  {id:'b07',date:'2026/11/28',type:'income',name:'厅2柴火鸡',amt:'¥1,140',val:1140,source:'客如云',status:'已同步',category:'厅柴火鸡',people:'',note:''},
+  {id:'b08',date:'2026/11/28',type:'income',name:'厅1栋全',amt:'¥20',val:20,source:'客如云',status:'异常',category:'厅柴火鸡',people:'',note:'多收19微信已退',inQueue:true},
+  {id:'b09',date:'2026/11/28',type:'income',name:'前院2柴火鸡',amt:'¥709',val:709,source:'客如云',status:'待校对',category:'前院柴火鸡',people:'',note:'客人付770',inQueue:true},
+  {id:'b10',date:'2026/11/28',type:'income',name:'后院2佛锅串',amt:'¥452',val:452,source:'客如云',status:'已同步',category:'佛锅串',people:'',note:''},
+  {id:'e01',date:'2026/11/28',type:'expense',name:'鞋子',amt:'¥1,050',val:1050,source:'手工',status:'已同步',category:'鞋子',people:'',note:''},
+  {id:'e02',date:'2026/11/28',type:'expense',name:'花炮',amt:'¥750',val:750,source:'手工',status:'已同步',category:'花炮',people:'',note:''},
+  {id:'e03',date:'2026/11/28',type:'expense',name:'花篮',amt:'¥610',val:610,source:'手工',status:'已同步',category:'花篮',people:'',note:''},
+  {id:'e04',date:'2026/11/28',type:'expense',name:'菜籽油',amt:'¥470',val:470,source:'手工',status:'已同步',category:'菜籽油',people:'',note:''},
+  {id:'e05',date:'2026/11/28',type:'expense',name:'洗洁精',amt:'¥240',val:240,source:'手工',status:'已同步',category:'洗洁精',people:'',note:''},
+  {id:'e06',date:'2026/11/28',type:'expense',name:'窝窝头',amt:'¥506',val:506,source:'手工',status:'已同步',category:'窝窝头',people:'',note:''},
+  {id:'e07',date:'2026/11/28',type:'expense',name:'白糖',amt:'¥17',val:17,source:'手工',status:'已同步',category:'白糖',people:'',note:''},
+  {id:'e08',date:'2026/11/28',type:'expense',name:'过路费',amt:'¥15',val:15,source:'手工',status:'已同步',category:'过路费',people:'',note:''},
+  {id:'y01',date:'2026/11/27',type:'income',name:'米饭大类',amt:'¥33',val:33,source:'客如云',status:'已同步',category:'米饭大类',people:'3人',note:''},
+  {id:'y02',date:'2026/11/27',type:'income',name:'米线小碗',amt:'¥60',val:60,source:'客如云',status:'已同步',category:'米线小碗',people:'6人',note:''},
+  {id:'y03',date:'2026/11/27',type:'income',name:'碗碗羊肉',amt:'¥37',val:37,source:'客如云',status:'已同步',category:'碗碗羊肉',people:'',note:''},
+  {id:'y04',date:'2026/11/27',type:'income',name:'前院4柴火鸡',amt:'¥313',val:313,source:'客如云',status:'已同步',category:'前院柴火鸡',people:'',note:''},
+  {id:'y05',date:'2026/11/27',type:'income',name:'厅1,8-10线上套餐+菜',amt:'¥90',val:90,source:'抖音来客',status:'已同步',category:'线上套餐',people:'',note:''},
+  {id:'y06',date:'2026/11/27',type:'income',name:'前院6柴火鸡',amt:'¥833',val:833,source:'客如云',status:'已同步',category:'前院柴火鸡',people:'',note:''},
+  {id:'y07',date:'2026/11/27',type:'income',name:'羊肉汤锅+柴火鸡',amt:'¥1,300',val:1300,source:'客如云',status:'已同步',category:'羊肉汤锅',people:'',note:''}
+];
+const PERM_DEFS = [
+  {key:'viewBill',label:'查看账单'},{key:'editBill',label:'编辑账单'},
+  {key:'addBill',label:'补录 / 记账'},{key:'review',label:'校对认领'},
+  {key:'viewReport',label:'查看报表'},{key:'export',label:'导出数据'},
+  {key:'manageStaff',label:'员工管理'},{key:'settings',label:'系统设置'}
+];
+
+/* ============================================================
+   5. 全局状态
+   ============================================================ */
+const state = {
+  currentPage:'P02',
+  history:[],
+  /* ★ EDIT-MOD：身份信息改为真实可设置并持久化（原先登录页输入框无 id、不被任何逻辑读取） */
+  profile:{ account:'店长-王', store:'柴火鸡 · 演示店', custom:false },
+  bills: JSON.parse(JSON.stringify(seedBills)),
+  filters:{source:'全部',status:'全部',date:'全部',type:'全部',search:'',min:'',max:''},
+  sourceStatus:{ '客如云':'已同步', '抖音来客':'同步中', '手工':'已同步' },
+  logs:{
+    b04:[{time:'2026/11/28 09:12',actor:'系统（演示）',text:'客如云同步创建账单，金额 ¥294'}],
+    b09:[{time:'2026/11/28 12:31',actor:'系统（演示）',text:'客如云同步创建账单，备注「客人付770」'}],
+    b08:[{time:'2026/11/28 13:05',actor:'系统（演示）',text:'客如云同步创建账单，备注「多收19微信已退」'}]
+  },
+  currentBill:'b04',
+  editBill:'b04',
+  manualType:'income',
+  reportDay:'2026/11/28',
+  billView:'card',
+  incomeCats: INCOME_CATS.slice(),
+  expenseCats: EXPENSE_CATS.slice(),
+  currentStaff:'s1',
+  employees:[
+    {id:'s1',name:'店长-王',role:'店长',salary:8000,salaryMonth:'2026/11',payDay:'2026/11/30',salaryIncluded:false,salaryNote:'示例，非账单样例数据'},
+    {id:'s2',name:'收银-李',role:'收银',salary:5000,salaryMonth:'2026/11',payDay:'2026/11/30',salaryIncluded:false,salaryNote:'示例，非账单样例数据'},
+    {id:'s3',name:'后厨-张',role:'后厨',salary:6000,salaryMonth:'2026/11',payDay:'2026/11/30',salaryIncluded:false,salaryNote:'示例，非账单样例数据'}
+  ],
+  rolePerms:{
+    '店长':{viewBill:true,editBill:true,addBill:true,review:true,viewReport:true,export:true,manageStaff:true,settings:true},
+    '收银':{viewBill:true,editBill:false,addBill:true,review:true,viewReport:false,export:false,manageStaff:false,settings:false},
+    '后厨':{viewBill:true,editBill:false,addBill:true,review:false,viewReport:false,export:false,manageStaff:false,settings:false}
+  },
+  toastTimer:null,
+  seq:100
+};
+
+/* ============================================================
+   5.1 本地持久化：只落盘业务数据，UI 瞬态刷新后回到默认态
+   ============================================================ */
+const STORAGE_KEY='catering_workbench_state_v1';
+const STORAGE_VERSION=1;
+/** 初始业务数据快照，供「重置演示数据」恢复样例基准（在 restore 之前采集） */
+const FRESH_BUSINESS=JSON.parse(JSON.stringify({
+  bills:state.bills, employees:state.employees, incomeCats:state.incomeCats,
+  expenseCats:state.expenseCats, logs:state.logs, rolePerms:state.rolePerms, seq:state.seq
+}));
+/** 写出业务字段；localStorage 不可用（隐私模式 / 配额）时静默降级 */
+function persist(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({
+      version:STORAGE_VERSION,
+      data:{
+        bills:state.bills, employees:state.employees, incomeCats:state.incomeCats,
+        expenseCats:state.expenseCats, logs:state.logs, rolePerms:state.rolePerms, seq:state.seq,
+        profile:state.profile
+      }
+    }));
+  }catch(e){ /* 静默降级：页面功能不受影响 */ }
+}
+/** 校验并合并业务字段，返回成功合并的字段数 */
+function applyBusinessData(d){
+  if(!d||typeof d!=='object') return 0;
+  let n=0;
+  if(Array.isArray(d.bills)){ state.bills=d.bills; n++; }
+  if(Array.isArray(d.employees)){ state.employees=d.employees; n++; }
+  if(Array.isArray(d.incomeCats)){ state.incomeCats=d.incomeCats; n++; }
+  if(Array.isArray(d.expenseCats)){ state.expenseCats=d.expenseCats; n++; }
+  if(d.logs&&typeof d.logs==='object'&&!Array.isArray(d.logs)){ state.logs=d.logs; n++; }
+  if(d.rolePerms&&typeof d.rolePerms==='object'&&!Array.isArray(d.rolePerms)){ state.rolePerms=d.rolePerms; n++; }
+  if(typeof d.seq==='number'&&isFinite(d.seq)){ state.seq=d.seq; n++; }
+  if(d.profile&&typeof d.profile==='object'){
+    if(typeof d.profile.account==='string'&&d.profile.account) state.profile.account=d.profile.account;
+    if(typeof d.profile.store==='string'&&d.profile.store) state.profile.store=d.profile.store;
+    state.profile.custom=!!d.profile.custom; n++;
+  }
+  return n;
+}
+/** 初始化时读取；缺失 / 版本不符 / 格式错误一律忽略，保留 seedBills 默认值 */
+function restore(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const parsed=JSON.parse(raw);
+    if(!parsed||parsed.version!==STORAGE_VERSION||!parsed.data||typeof parsed.data!=='object') return;
+    applyBusinessData(parsed.data);
+  }catch(e){ /* 读取失败：保留样例默认值 */ }
+}
+/** 恢复初始样例（不写 localStorage，由调用方决定 persist） */
+function restoreFreshBusiness(){
+  state.bills=JSON.parse(JSON.stringify(FRESH_BUSINESS.bills));
+  state.employees=JSON.parse(JSON.stringify(FRESH_BUSINESS.employees));
+  state.incomeCats=FRESH_BUSINESS.incomeCats.slice();
+  state.expenseCats=FRESH_BUSINESS.expenseCats.slice();
+  state.logs=JSON.parse(JSON.stringify(FRESH_BUSINESS.logs));
+  state.rolePerms=JSON.parse(JSON.stringify(FRESH_BUSINESS.rolePerms));
+  state.seq=FRESH_BUSINESS.seq;
+}
+/** ★ EDIT-MOD：清空样例账单与日志，开始记录真实账目（保留身份 / 分类 / 员工） */
+function startFresh(){
+  if(!confirm('清空全部样例账单和操作日志，开始记录你自己店里的账？\n\n· 保留：门店与姓名身份设置、收支分类、员工名单\n· 清空：当前全部账单、全部操作日志\n· 此操作不可撤销，建议先「导出 JSON 备份」')) return;
+  state.bills=[];
+  state.logs={};
+  state.currentBill='';
+  state.editBill='';
+  persist(); renderAll(); navigate('P02',true);
+  toast('样例账单已清空，从现在起记的每一笔都是你的真实数据');
+}
+/** P18：重置演示数据 */
+function resetDemoData(){
+  if(!confirm('确认重置演示数据？\n将清除本地保存的全部改动，恢复为初始样例（账单 / 员工 / 分类 / 权限）。')) return;
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  restoreFreshBusiness();
+  renderAll();
+  persist();
+  toast('演示数据已重置为初始样例');
+}
+/** P18：导出 JSON 备份 */
+function exportBackup(){
+  const d=new Date();
+  const stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const payload={
+    version:STORAGE_VERSION,
+    exportedAt:new Date().toISOString(),
+    data:{
+      profile:state.profile,
+      bills:state.bills, employees:state.employees, incomeCats:state.incomeCats,
+      expenseCats:state.expenseCats, logs:state.logs, rolePerms:state.rolePerms, seq:state.seq
+    }
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='餐饮工作台备份_'+stamp+'.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast('已导出 JSON 备份（含身份、账单、员工、日志）');
+}
+/** P18：导入 JSON 备份，由隐藏 file input 的 onchange 调用 */
+function importBackup(input){
+  const file=input&&input.files&&input.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(){
+    let parsed=null;
+    try{ parsed=JSON.parse(String(reader.result)); }
+    catch(e){ toast('导入失败：文件不是合法 JSON'); input.value=''; return; }
+    if(!parsed||parsed.version!==STORAGE_VERSION||!parsed.data||typeof parsed.data!=='object'){
+      toast('导入失败：备份格式或版本不正确'); input.value=''; return;
+    }
+    const n=applyBusinessData(parsed.data);
+    input.value='';
+    if(!n){ toast('导入失败：未找到可导入的业务数据'); return; }
+    persist(); renderAll();
+    toast('已导入 JSON 备份（'+n+' 个字段）并保存到本地');
+  };
+  reader.onerror=function(){ toast('导入失败：无法读取文件'); input.value=''; };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   6. 通用工具
+   ============================================================ */
+function $(id){ return document.getElementById(id); }
+function toast(msg){
+  const el=$('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(state.toastTimer);
+  state.toastTimer=setTimeout(()=>el.classList.remove('show'),2300);
+}
+function options(list,selected){
+  return list.map(x=>'<option value="'+x+'" '+(x===selected?'selected':'')+'>'+x+'</option>').join('');
+}
+function findBill(id){ return state.bills.find(b=>b.id===id); }
+function nowStamp(){ const d=new Date(); return '2026/11/28 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function formatAmt(v){
+  const n=Number(v);
+  if(!isFinite(n)) return '¥0';
+  const s=Number.isInteger(n)?String(n):n.toFixed(2);
+  return '¥'+s.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+}
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function srcBadge(src){ return '<span class="badge src" data-src="'+esc(src)+'">'+esc(src)+'</span>'; }
+function stBadge(st){ return '<span class="badge st" data-st="'+esc(st)+'">'+esc(st)+'</span>'; }
+function dirBadge(type){ return type==='income'?'<span class="dir in">＋ 收入</span>':'<span class="dir out">− 支出</span>'; }
+
+/* ============================================================
+   6.1 示例工资：合计 / 排行 / 流水同步（默认不计入）
+   ============================================================ */
+function parseAmt(s){ return Number(String(s==null?'':s).replace(/[¥,\s]/g,''))||0; }
+function fmtMoney(v){ return '¥'+(Number(v)||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function inSalaryScope(b,scope){
+  if(!scope) return true;
+  if(/^\d{4}\/\d{2}$/.test(scope)) return String(b.date).indexOf(scope)===0;
+  return b.date===scope;
+}
+/** 已显式勾选计入、且已同步进流水的示例工资条目 */
+function includedSalaryBills(scope){
+  return state.bills.filter(b=>b.type==='expense'&&b.category==='员工工资'&&b._placeholder&&b.salaryIncluded&&inSalaryScope(b,scope));
+}
+/** 某日/某月的示例工资合计（数值） */
+function getPlaceholderSalaryTotal(scope){
+  return includedSalaryBills(scope).reduce((s,b)=>s+(Number(b.val)||0),0);
+}
+/** ★ EDIT-MOD：支出合计改为从账单实算（工资流水已写入账单，不再叠加） */
+function getExpenseTotal(scope){
+  return fmtMoney(calcScope(scope).expense);
+}
+/** 样例支出排行（数值与文案一字不改，仅复制用于合并计算） */
+function sampleExpenseRank(scope){
+  if(scope==='2026/11/28') return [
+    {name:'鞋子',amt:'¥1,050',val:1050},{name:'花炮',amt:'¥750',val:750},{name:'花篮',amt:'¥610',val:610}
+  ];
+  if(scope==='2026/11/27') return [{name:'支出合计（样例未提供明细）',amt:'¥5,196.00',val:5196}];
+  if(scope==='2026/11') return [
+    {name:'鞋子',amt:'¥1,050',val:1050},{name:'花炮',amt:'¥750',val:750},{name:'花篮',amt:'¥610',val:610}
+  ];
+  return [];
+}
+/** 样例支出排行 + 已计入的占位工资条目，按 val 降序 */
+function getMergedExpenseRank(scope){
+  const ph=includedSalaryBills(scope).map(b=>({
+    name:'员工工资-'+b.people,amt:fmtMoney(b.val),val:Number(b.val)||0,_placeholder:true,_empId:b._empId
+  }));
+  return sampleExpenseRank(scope).concat(ph).sort((a,b)=>b.val-a.val);
+}
+/** ★ EDIT-MOD：金额全部实算后无需再拆「样例基准 + 工资」，此块留空以简化界面 */
+function salaryDeltaLine(scope){
+  return '';
+}
+function salaryBillId(empId){ return 'sal_'+empId+'_202611'; }
+/** 勾选计入时写入（或按 id 覆盖更新）一条示例工资流水，不产生重复条目 */
+function syncSalaryBill(emp){
+  const id=salaryBillId(emp.id);
+  state.bills=state.bills.filter(b=>b.id!==id);
+  const val=Number(emp.salary)||0;
+  state.bills.push({
+    id:id,date:emp.payDay||'2026/11/30',type:'expense',name:'员工工资-'+emp.name,
+    amt:fmtMoney(val),val:val,source:'示例',status:'已同步',category:'员工工资',
+    people:emp.name,note:emp.salaryNote||'示例，非账单样例数据',
+    _placeholder:true,_empId:emp.id,salaryIncluded:true
+  });
+  persist();
+}
+/** 按 id 精确移除对应工资流水，不误删样例条目 */
+function removeSalaryBill(empId){
+  const id=salaryBillId(empId);
+  state.bills=state.bills.filter(b=>b.id!==id);
+  persist();
+}
+
+/* ============================================================
+   7. 导航与 Tab
+   ============================================================ */
+const TAB_OF = {P02:'P02',P03:'P03',P04:'P03',P05:'P03',P06:'P02',P07:'P02',P08:'P02',P09:'P09',P10:'P09',P11:'P09',P12:'P03',P13:'P13',P14:'P13',P15:'P13',P16:'P16',P17:'P16',P18:'P16'};
+function navigate(pageId,skipHistory){
+  if(!skipHistory && state.currentPage!==pageId) state.history.push(state.currentPage);
+  state.currentPage=pageId;
+  document.querySelectorAll('section[data-page]').forEach(sec=>{
+    sec.style.display = (sec.getAttribute('data-page')===pageId)?'block':'none';
+  });
+  const activeTab=TAB_OF[pageId]||'P02';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.getAttribute('data-tab')===activeTab));
+  $('appBody').scrollTop=0;
+  if(pageId==='P04') renderDetail();
+  if(pageId==='P12') openEdit();
+  if(pageId==='P17') renderStaffDetail();
+  if(pageId==='P09'||pageId==='P10') fillRecordDropdowns();
+  if(pageId==='P07') fillManualDropdowns();
+}
+function back(){
+  const prev=state.history.pop()||'P02';
+  navigate(prev,true);
+}
+
+/* ============================================================
+   8. 账单列表 / 筛选 / 徽标
+   ============================================================ */
+function setSearch(v){ state.filters.search=v.trim(); renderBills(); }
+function setFilterValue(key,val){ state.filters[key]=val; renderChips(); renderBills(); }
+function renderChips(){
+  const src=['全部','客如云','抖音来客','手工','示例'];
+  const sts=['全部','已同步','同步中','待校对','待核销','异常'];
+  const dates=['全部','11-28','11-27','11-30'];
+  $('sourceChips').innerHTML=src.map(x=>'<button class="chip '+(state.filters.source===x?'on':'')+'" onclick="setFilterValue(\'source\',\''+x+'\')">'+x+'</button>').join('');
+  $('statusChips').innerHTML=sts.map(x=>'<button class="chip '+(state.filters.status===x?'on':'')+'" onclick="setFilterValue(\'status\',\''+x+'\')">'+x+'</button>').join('');
+  $('dateChips').innerHTML=dates.map(x=>'<button class="chip '+(state.filters.date===x?'on':'')+'" onclick="setFilterValue(\'date\',\''+x+'\')">'+x+'</button>').join('');
+}
+function filteredBills(){
+  const f=state.filters;
+  return state.bills.filter(b=>{
+    if(f.source==='示例'){ if(!b._placeholder) return false; }
+    else if(f.source!=='全部' && b.source!==f.source) return false;
+    if(f.status!=='全部' && b.status!==f.status) return false;
+    if(f.date!=='全部' && b.date.slice(5).replace('/','-')!==f.date) return false;
+    if(f.type!=='全部' && b.type!==f.type) return false;
+    if(f.search){
+      const hay=(b.name+' '+b.category+' '+b.note+' '+b.source+' '+b.status+' '+b.people).toLowerCase();
+      if(!hay.includes(f.search.toLowerCase())) return false;
+    }
+    if(f.min!=='' && b.val<parseFloat(f.min)) return false;
+    if(f.max!=='' && b.val>parseFloat(f.max)) return false;
+    return true;
+  });
+}
+function billRow(b){
+  const cls=b.type==='income'?'amt-in':'amt-out';
+  const sign=b.type==='income'?'＋':'−';
+  return '<div class="bill-row'+(b._placeholder?' ph-row':'')+'" onclick="openDetail(\''+b.id+'\')">'+
+    '<div class="bill-main">'+
+      '<div class="bill-name '+(b.hot?'hot':'')+'">'+esc(b.name)+(b._placeholder?' <span class="badge ph">示例</span>':'')+'</div>'+
+      '<div class="bill-meta">'+srcBadge(b.source)+stBadge(b.status)+
+        (b.category?'<span>'+esc(b.category)+'</span>':'')+
+        (b.people?'<span>'+esc(b.people)+'</span>':'')+'</div>'+
+      (b.note?'<div class="note-line">'+esc(b.note)+'</div>':'')+
+    '</div>'+
+    '<div class="bill-right"><div class="bill-amt '+cls+'">'+sign+' '+esc(b.amt)+'</div>'+
+      '<div style="margin-top:5px">'+dirBadge(b.type)+'</div></div>'+
+  '</div>';
+}
+function toggleBillView(){
+  state.billView=state.billView==='card'?'table':'card';
+  const btn=$('billViewToggle');
+  if(btn) btn.textContent=state.billView==='table'?'▤ 卡片视图':'▦ 明细表视图';
+  renderBills();
+  toast(state.billView==='table'?'已切换：明细表视图（可左右滑动查看全部列）':'已切换：卡片视图');
+}
+/** 与账单截图列结构一致的明细表：日期｜支出项目｜支出金额｜备注｜收入类别｜人数｜收入金额｜备注 */
+function renderBillTable(list){
+  if(!list.length) return '<div class="empty">没有符合条件的账单<br>试试调整筛选条件</div>';
+  const groups={};
+  list.forEach(b=>{ (groups[b.date]=groups[b.date]||[]).push(b); });
+  const dates=Object.keys(groups).sort().reverse();
+  const head='<thead><tr><th>日期</th><th>支出项目</th><th>支出金额</th><th>备注</th><th>收入类别</th><th>人数</th><th>收入金额</th><th>备注</th></tr></thead>';
+  const body=dates.map(d=>{
+    const t=calcScope(d);
+    const expTotal=fmtMoney(t.expense);
+    const incTotal=fmtMoney(t.income);
+    const rows=groups[d].map(b=>{
+      const isExp=b.type==='expense';
+      const phTag=b._placeholder?' <span class="badge ph">示例</span>':'';
+      return '<tr class="'+(b._placeholder?'ph-row':'')+'">'+
+        '<td class="nowrap">'+esc(d.slice(5))+'</td>'+
+        '<td>'+(isExp?esc(b.name)+phTag:'')+'</td>'+
+        '<td class="amt-out">'+(isExp?esc(b.amt):'')+'</td>'+
+        '<td>'+(isExp?esc(b.note||''):'')+'</td>'+
+        '<td>'+(!isExp?esc(b.category||''):'')+'</td>'+
+        '<td>'+(!isExp?esc(b.people||''):'')+'</td>'+
+        '<td class="amt-in">'+(!isExp?esc(b.amt):'')+'</td>'+
+        '<td>'+(!isExp?esc(b.note||''):'')+'</td></tr>';
+    }).join('');
+    const sum='<tr class="tbl-sum"><td class="nowrap">合计</td><td colspan="3">支出合计 '+expTotal+'</td><td colspan="4">收入合计 '+incTotal+'</td></tr>';
+    return '<tbody>'+rows+sum+'</tbody>';
+  }).join('');
+  return '<div class="card"><div class="table-scroll"><table class="bill-table">'+head+body+'</table></div>'+
+    '<div class="tiny muted" style="margin-top:8px">示例工资行（琥珀色虚线）为演示数据，非账单样例；表格可左右滑动查看全部列。</div></div>';
+}
+/** ★ EDIT-MOD：账单页汇总改为实算 */
+function renderBills(){
+  const list=filteredBills();
+  const sumAll=calcScope('all');
+  $('billCount').textContent=list.length+' 笔 · 共收入 '+fmtMoney(sumAll.income)+' / 支出 '+fmtMoney(sumAll.expense);
+  if(state.billView==='table'){
+    $('billList').innerHTML=renderBillTable(list);
+    renderRecent();
+    return;
+  }
+  const groups={};
+  list.forEach(b=>{ (groups[b.date]=groups[b.date]||[]).push(b); });
+  const dates=Object.keys(groups).sort().reverse();
+  $('billList').innerHTML = dates.length ? dates.map(d=>{
+    const t=calcScope(d);
+    return '<div class="card"><div class="date-head"><span>'+d+'</span><span class="muted">收入 '+fmtMoney(t.income)+' · 支出 '+fmtMoney(t.expense)+'</span></div>'+
+      groups[d].map(billRow).join('')+'</div>';
+  }).join('') : '<div class="empty">没有符合条件的账单<br>试试调整筛选条件</div>';
+  renderRecent();
+}
+function renderRecent(){
+  const rows=state.bills.filter(b=>b.date==='2026/11/28').slice(0,5);
+  $('recentList').innerHTML=rows.map(billRow).join('')||'<div class="tiny muted">暂无流水</div>';
+}
+/** ★ EDIT-MOD：没有账单时不再显示"已同步"，改为如实说明未接平台 */
+function renderSourceCard(){
+  const card=$('sourceCard'); if(!card) return;
+  if(!state.bills.length){
+    card.innerHTML='<div class="tiny muted">还没有账单。这里显示的是平台同步状态，需要先拿到客如云 / 抖音来客的商家后台授权才能拉取真实数据；现在只能手动记账。</div>';
+    const t=$('syncTimeText'); if(t) t.textContent='未连接平台';
+    return;
+  }
+  const icon={'已同步':'✓','同步中':'⟳','同步失败':'✕'};
+  const color={'已同步':'var(--st-synced)','同步中':'var(--st-syncing)','同步失败':'var(--st-failed)'};
+  card.innerHTML=Object.keys(state.sourceStatus).map(k=>{
+    const st=state.sourceStatus[k];
+    return '<div class="src-row"><span style="display:flex;align-items:center;gap:7px">'+srcBadge(k)+
+      '<span class="tiny muted">演示数据 · 未接平台</span></span>'+
+      '<span style="font-size:12px;font-weight:700;color:'+color[st]+'">演示 · '+icon[st]+' '+st+'</span></div>';
+  }).join('');
+}
+/* ★ EDIT-MOD：此处原先会把自己写死的状态在“同步中/已同步”间来回翻转并 toast“刷新完成”，
+   属于伪装成真实同步。当前没有任何平台接入（全页 0 个对外请求），改为如实告知。 */
+function doRefresh(){
+  toast('未接入真实平台：客如云 / 抖音来客 需商家后台授权才能拉取；本页为演示数据，未做任何网络请求');
+}
+/* ★ EDIT-MOD：身份设置真实生效——登录页填的称呼与门店会持久化并同步到各处 */
+function enterApp(){
+  const aEl=$('loginAccount'), sEl=$('loginStore');
+  const a=((aEl&&aEl.value)||'').trim();
+  const s=((sEl&&sEl.value)||'').trim();
+  const isDefault=(!a||a==='店长-王')&&(!s||s==='柴火鸡 · 演示店');
+  state.profile={account:a||'店长-王', store:s||'柴火鸡 · 演示店', custom:!isDefault};
+  if(!isDefault && state.employees && state.employees[0] && state.employees[0].name==='店长-王'){
+    state.employees[0].name=a;
+  }
+  persist();
+  renderProfile();
+  navigate('P02',true);
+  if(!isDefault) toast('已保存身份：'+state.profile.account+' · '+state.profile.store);
+}
+function renderProfile(){
+  const p=state.profile||{account:'店长-王',store:'柴火鸡 · 演示店',custom:false};
+  const set=function(id,val){ const el=$(id); if(el) el.textContent=val; };
+  set('greetName',p.account);
+  set('greetStore',p.store);
+  set('myName',p.account);
+  set('editActor',p.account);
+  const first=(p.account||'店').replace(/[^\u4e00-\u9fa5A-Za-z]/g,'').slice(0,1);
+  set('myAvatar',first||'店');
+  const demo=$('greetDemo'); if(demo) demo.style.display=p.custom?'none':'';
+  if($('loginAccount')) $('loginAccount').value=p.account;
+  if($('loginStore')) $('loginStore').value=p.store;
+}
+function applyFilter(){
+  state.filters.source=$('fSource').value;
+  state.filters.status=$('fStatus').value;
+  state.filters.type=$('fType').value;
+  state.filters.date=$('fDate').value;
+  state.filters.min=$('fMin').value;
+  state.filters.max=$('fMax').value;
+  renderChips(); renderBills();
+  navigate('P03',true);
+  toast('筛选已应用：共 '+filteredBills().length+' 笔');
+}
+function resetFilter(){
+  state.filters={source:'全部',status:'全部',date:'全部',type:'全部',search:'',min:'',max:''};
+  $('fSource').value='全部'; $('fStatus').value='全部'; $('fType').value='全部'; $('fDate').value='全部';
+  $('fMin').value=''; $('fMax').value=''; $('searchInput').value='';
+  renderChips(); renderBills();
+  toast('筛选条件已重置');
+}
+function exportCSV(kind){
+  let rows=[]; let name='';
+  const d=new Date();
+  const stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if(kind==='bills'){
+    rows=[['日期','类型','项目','类别','人数','来源','状态','金额','备注']];
+    filteredBills().forEach(b=>rows.push([b.date,b.type==='income'?'收入':'支出',b.name,b.category,b.people,b.source,b.status,b.amt,b.note]));
+    name='账单流水_'+stamp+'.csv';
+  }else{
+    /* ★ EDIT-MOD：报表按实际账单日期实算，不再输出写死的样例数字 */
+    rows=[['周期','收入','支出','净额(派生)','说明']];
+    const dates=Array.from(new Set(state.bills.map(b=>b.date).filter(Boolean))).sort().reverse();
+    dates.forEach(dt=>{
+      const t=calcScope(dt);
+      rows.push([dt,fmtMoney(t.income),fmtMoney(t.expense),fmtMoney(t.net),'按账单实算']);
+    });
+    const months=Array.from(new Set(dates.map(x=>x.slice(0,7)))).sort().reverse();
+    months.forEach(m=>{
+      const t=calcScope(m);
+      rows.push([m,fmtMoney(t.income),fmtMoney(t.expense),fmtMoney(t.net),'按账单实算（月度合计）']);
+    });
+    if(!dates.length) rows.push(['（暂无账单）','¥0','¥0','¥0','还没有记录']);
+    name='经营报表_'+stamp+'.csv';
+  }
+  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast('已导出 CSV：'+name);
+}
+
+/* ============================================================
+   9. 详情 / 编辑 / 异常中心 / 校对
+   ============================================================ */
+function currentBillSource(){ const b=findBill(state.currentBill); return b?b.source:'客如云'; }
+function openDetail(id){ state.currentBill=id; renderDetail(); navigate('P04',true); }
+function renderDetail(){
+  const b=findBill(state.currentBill); if(!b) return;
+  const rows=[
+    ['日期',b.date],['类型',b.type==='income'?'收入':'支出'],['项目名',b.name],['类别',b.category||'—'],
+    ['人数',b.people||'—'],['金额',b.amt],['来源',b.source+'（演示推断）'],['状态',b.status],['备注',b.note||'无']
+  ];
+  $('detailBody').innerHTML=
+    '<div class="card"><div class="card-head"><div><div class="card-title" style="font-size:20px">'+esc(b.name)+'</div>'+
+      '<div class="tiny muted" style="margin-top:4px">账单 ID：'+b.id+'</div></div>'+dirBadge(b.type)+'</div>'+
+      '<div class="stat-box '+(b.type==='income'?'in':'out')+'" style="margin-bottom:12px"><div class="stat-label">'+(b.type==='income'?'＋ 收入':'− 支出')+'</div>'+
+      '<div class="stat-num">'+esc(b.amt)+'</div></div>'+
+      rows.map(r=>'<div class="set-row"><span class="tiny muted">'+r[0]+'</span><span style="font-size:14px;font-weight:700;text-align:right">'+esc(r[1])+'</span></div>').join('')+
+      '<div style="margin-top:10px;display:flex;gap:6px">'+srcBadge(b.source)+stBadge(b.status)+'</div>'+
+    '</div>';
+  const logs=state.logs[b.id]||[{time:'2026/11/28 09:00',actor:'系统（演示）',text:'账单创建（演示初始化）'}];
+  $('detailTimeline').innerHTML=logs.map(l=>'<div class="tl-item"><div class="tl-time">'+esc(l.time)+' · '+esc(l.actor)+'</div><div>'+esc(l.text)+'</div></div>').join('');
+}
+function addLog(id,text){
+  if(!state.logs[id]) state.logs[id]=[];
+  state.logs[id].unshift({time:nowStamp(),actor:state.profile.account+'（本机操作）',text:text});
+}
+function markAbnormal(){
+  const b=findBill(state.currentBill); if(!b) return;
+  b.status='异常'; b.inQueue=false;
+  addLog(b.id,'标记为异常（演示操作）');
+  renderDetail(); renderBills(); renderExceptions(); renderReview();
+  toast('已标记为异常');
+  persist();
+}
+/** ★ EDIT-MOD：工作台异常提醒改为按账单状态动态渲染（原为写死 3 条） */
+function renderHomeExceptions(){
+  const box=$('homeExceptions'); if(!box) return;
+  const need=state.bills.filter(b=>['异常','待校对','待核销'].indexOf(b.status)>=0);
+  const badge=$('exceptionBadge'); if(badge) badge.textContent=String(need.length);
+  const labels={'异常':'金额异常','待校对':'待校对','待核销':'待核销'};
+  box.innerHTML=need.slice(0,3).map(b=>
+    '<div class="alert-row" onclick="openDetail(\''+esc(b.id)+'\')"><span class="alert-dot '+(b.status==='异常'?'amber':'')+'"></span>'+
+    '<div class="alert-txt">'+esc(b.name)+' '+esc(b.amt)+(b.note?' · 备注「'+esc(b.note)+'」':'')+
+    '<div class="alert-tag">'+labels[b.status]+' · '+esc((b.date||'').slice(5))+'</div></div></div>'
+  ).join('') || '<div class="tiny muted">没有需要处理的异常，账目都对得上</div>';
+}
+/** ★ EDIT-MOD：异常中心也改为动态，不再依赖写死的 3 个账单编号 */
+function renderExceptions(){
+  const labels={'异常':'金额异常','待校对':'待校对','待核销':'待核销'};
+  const html=state.bills.filter(b=>['异常','待校对','待核销'].indexOf(b.status)>=0).map(b=>{
+    return '<div class="ex-card"><div class="ex-top"><div><div style="font-size:14px;font-weight:800">'+esc(b.name)+' '+esc(b.amt)+'</div>'+
+      '<div class="tiny muted" style="margin-top:4px">'+esc(b.note||'—')+'</div></div>'+stBadge(b.status)+'</div>'+
+      '<div class="tiny muted" style="margin:6px 0 10px">'+labels[b.status]+' · '+esc((b.date||'').slice(5))+' · 来源 '+esc(b.source||'未标注')+'</div>'+
+      '<div class="btn-row">'+
+        '<button class="btn ghost" onclick="openDetail(\''+esc(b.id)+'\')">定位原单</button>'+
+        '<button class="btn" onclick="navigate(\'P08\',true)">校对</button>'+
+        '<button class="btn gray" onclick="ignoreException(\''+esc(b.id)+'\')">忽略</button>'+
+      '</div></div>';
+  }).join('');
+  const box=$('exceptionList'); if(box) box.innerHTML=html||'<div class="empty">所有异常已处理</div>';
+  const wo=$('writeoffCount'); if(wo) wo.textContent=String(state.bills.filter(b=>b.status==='待核销').length);
+}
+function ignoreException(id){
+  const b=findBill(id); if(!b) return;
+  b.status='已忽略'; b.inQueue=false;
+  addLog(id,'忽略异常提醒（演示操作）');
+  renderExceptions(); renderBills();
+  toast('已忽略：'+b.name);
+  persist();
+}
+function renderReview(){
+  const list=state.bills.filter(b=>b.inQueue && !b.skipped);
+  $('reviewList').innerHTML=list.length?list.map(b=>
+    '<div class="ex-card"><div class="ex-top"><div><div style="font-size:14px;font-weight:800">'+esc(b.name)+' '+esc(b.amt)+'</div>'+
+      '<div class="tiny muted" style="margin-top:4px">'+srcBadge(b.source)+' '+stBadge(b.status)+(b.claimed?' <span class="badge st" data-st="已认领">已认领</span>':'')+'</div></div></div>'+
+      (b.note?'<div class="note-line">'+esc(b.note)+'</div>':'')+
+      '<div class="btn-row" style="margin-top:10px">'+
+        '<button class="btn ghost" onclick="reviewAction(\''+b.id+'\',\'claim\')">认领</button>'+
+        '<button class="btn" onclick="reviewAction(\''+b.id+'\',\'merge\')">合并</button>'+
+        '<button class="btn gray" onclick="reviewAction(\''+b.id+'\',\'writeoff\')">待核销</button>'+
+        '<button class="btn gray" onclick="reviewAction(\''+b.id+'\',\'skip\')">跳过</button>'+
+      '</div></div>'
+  ).join(''):'<div class="empty">待校对队列已清空</div>';
+  $('writeoffCount') && ($('writeoffCount').textContent=String(state.bills.filter(b=>b.status==='待核销').length));
+}
+function reviewAction(id,act){
+  const b=findBill(id); if(!b) return;
+  const map={claim:'已认领该条（'+state.profile.account+'）',merge:'已合并至原单',writeoff:'已标记为待核销',skip:'已跳过该条'};
+  if(act==='claim'){ b.claimed=true; }
+  if(act==='merge'){ b.status='已同步'; b.inQueue=false; addLog(id,'校对合并至原单'); }
+  if(act==='writeoff'){ b.status='待核销'; addLog(id,'校对标记为待核销'); }
+  if(act==='skip'){ b.skipped=true; b.inQueue=false; addLog(id,'校对跳过'); }
+  renderReview(); renderBills(); renderExceptions();
+  toast(map[act]+'：'+b.name);
+  persist();
+}
+
+/* ============================================================
+   10. 补录 / 记账 / 分类 / 编辑保存
+   ============================================================ */
+function fillManualDropdowns(){
+  const list=state.manualType==='income'?state.incomeCats:state.expenseCats;
+  $('mCategory').innerHTML=options(list);
+}
+function setManualType(t){
+  state.manualType=t;
+  const btns=$('manualSeg').querySelectorAll('button');
+  btns[0].classList.toggle('on',t==='income'); btns[1].classList.toggle('on',t==='expense');
+  fillManualDropdowns();
+}
+function saveManual(){
+  const name=$('mName').value.trim();
+  const val=parseFloat($('mAmount').value);
+  if(!name){ toast('请填写项目名'); return; }
+  if(!isFinite(val)||val<0){ toast('请填写有效金额'); return; }
+  const src=$('mSource').value;
+  const b={id:'n'+(++state.seq),date:$('mDate').value||todayStr(),type:state.manualType,name:name,
+    amt:formatAmt(val),val:val,source:src,status:$('mAbnormal').checked?'异常':'已同步',
+    category:$('mCategory').value,people:$('mPeople').value.trim(),note:$('mNote').value.trim()};
+  state.bills.unshift(b);
+  addLog(b.id,'手动补录创建（来源：'+src+'）');
+  $('mName').value=''; $('mAmount').value=''; $('mNote').value=''; $('mPeople').value=''; $('mAbnormal').checked=false;
+  renderBills(); renderRecent();
+  toast('已补录（来源:'+src+'）');
+  persist();
+  setTimeout(()=>navigate('P03',true),450);
+}
+function fillRecordDropdowns(){
+  $('iCategory').innerHTML=options(state.incomeCats);
+  $('oCategory').innerHTML=options(state.expenseCats);
+}
+/** ★ EDIT-MOD：日期缺省用真实今天；保存后全量重绘，确保概览/日报/图表同步更新 */
+function saveRecord(type){
+  const isIn=type==='income';
+  const val=parseFloat($(isIn?'iAmount':'oAmount').value);
+  if(!isFinite(val)||val<=0){ toast('请填写有效金额'); return; }
+  const cat=$(isIn?'iCategory':'oCategory').value;
+  const name=$(isIn?'iName':'oName').value.trim()||cat;
+  const b={id:'r'+(++state.seq),date:$(isIn?'iDate':'oDate').value||todayStr(),type:type,name:name,
+    amt:formatAmt(val),val:val,source:'手工',status:'已同步',category:cat,
+    people:$(isIn?'iPeople':'oPeople').value.trim(),note:$(isIn?'iNote':'oNote').value.trim()};
+  state.bills.unshift(b);
+  addLog(b.id,(isIn?'记收入':'记支出')+'创建（来源：手工）');
+  $(isIn?'iAmount':'oAmount').value=''; $(isIn?'iName':'oName').value=''; $(isIn?'iNote':'oNote').value='';
+  renderAll();
+  toast((isIn?'收入':'支出')+'已记录：'+b.amt+'（'+name+'）');
+  persist();
+}
+function addCategory(type){
+  const input=$(type==='income'?'newIncomeCat':'newExpenseCat');
+  const v=input.value.trim();
+  if(!v){ toast('请输入分类名称'); return; }
+  const arr=type==='income'?state.incomeCats:state.expenseCats;
+  if(arr.includes(v)){ toast('该分类已存在'); return; }
+  arr.push(v); input.value='';
+  renderCategories(); fillManualDropdowns(); fillRecordDropdowns(); openEdit();
+  toast('已新增分类：'+v);
+  persist();
+}
+/* ★ EDIT-MOD：类目快捷标签由「只弹提示」改为真正带入记账表单，点一下就能直接记 */
+function pickCategory(type,cat){
+  const isIn=type==='income';
+  navigate(isIn?'P09':'P10',true);
+  const sel=$(isIn?'iCategory':'oCategory');
+  if(sel){
+    if(!Array.from(sel.options).some(o=>o.value===cat)){
+      sel.insertAdjacentHTML('beforeend','<option value="'+esc(cat)+'">'+esc(cat)+'</option>');
+    }
+    sel.value=cat;
+  }
+  const nameEl=$(isIn?'iName':'oName');
+  if(nameEl&&!nameEl.value) nameEl.value=cat;
+  const amtEl=$(isIn?'iAmount':'oAmount');
+  toast('已带入类目「'+cat+'」，填金额即可保存');
+  if(amtEl) setTimeout(()=>amtEl.focus(),120);
+}
+function renderCategories(){
+  $('incomeCatList').innerHTML=state.incomeCats.map(c=>'<button class="chip" onclick="pickCategory(\'income\',\''+esc(c).replace(/'/g,"\\'")+'\')">'+esc(c)+'</button>').join('');
+  $('expenseCatList').innerHTML=state.expenseCats.map(c=>'<button class="chip" onclick="pickCategory(\'expense\',\''+esc(c).replace(/'/g,"\\'")+'\')">'+esc(c)+'</button>').join('');
+  $('icCount').textContent=state.incomeCats.length+' 类';
+  $('ecCount').textContent=state.expenseCats.length+' 类';
+}
+function openEdit(){
+  const b=findBill(state.editBill)||state.bills[0]; if(!b) return;
+  state.editBill=b.id;
+  const all=INCOME_CATS.concat(EXPENSE_CATS).concat(state.incomeCats,state.expenseCats);
+  const uniq=Array.from(new Set(all));
+  $('eCategory').innerHTML=options(uniq,b.category);
+  $('eName').value=b.name; $('ePeople').value=b.people||'';
+  $('eAmount').value=String(b.val); $('eNote').value=b.note||'';
+  renderDiff();
+}
+function getEditValues(){
+  return {name:$('eName').value.trim(),category:$('eCategory').value,people:$('ePeople').value.trim(),
+    amount:parseFloat($('eAmount').value),note:$('eNote').value.trim()};
+}
+function renderDiff(){
+  const b=findBill(state.editBill); if(!b) return;
+  const v=getEditValues();
+  const pairs=[
+    ['项目名',b.name,v.name],['类别',b.category||'',v.category],['人数',b.people||'',v.people],
+    ['金额',b.amt,formatAmt(isFinite(v.amount)?v.amount:0)],['备注',b.note||'',v.note]
+  ];
+  const diffs=pairs.filter(p=>String(p[1])!==String(p[2]));
+  $('editDiff').innerHTML=diffs.length?diffs.map(p=>'<div>'+p[0]+'：<span class="old">'+esc(p[1])+'</span> → <span class="new">'+esc(p[2])+'</span></div>').join(''):'尚未修改任何字段';
+}
+function saveEdit(){
+  const b=findBill(state.editBill); if(!b) return;
+  const v=getEditValues();
+  if(!v.name){ toast('项目名不能为空'); return; }
+  if(!isFinite(v.amount)||v.amount<0){ toast('金额无效'); return; }
+  const changes=[];
+  if(b.name!==v.name) changes.push('项目名：'+b.name+' → '+v.name);
+  if(b.category!==v.category) changes.push('类别：'+b.category+' → '+v.category);
+  if((b.people||'')!==v.people) changes.push('人数：'+(b.people||'无')+' → '+(v.people||'无'));
+  if(b.val!==v.amount) changes.push('金额：'+b.amt+' → '+formatAmt(v.amount));
+  if((b.note||'')!==v.note) changes.push('备注：'+(b.note||'无')+' → '+(v.note||'无'));
+  b.name=v.name; b.category=v.category; b.people=v.people; b.note=v.note; b.val=v.amount; b.amt=formatAmt(v.amount);
+  addLog(b.id,changes.length?'编辑账单：'+changes.join('；'):'保存编辑（字段无变化）');
+  renderBills(); renderRecent(); renderDetail();
+  navigate('P04',true);
+  toast(changes.length?'已保存并写入操作日志（'+changes.length+' 处变更）':'已保存（无字段变更）');
+  persist();
+}
+
+/* ============================================================
+   11. 日报 / 月报 / 经营概览
+   ============================================================ */
+function rankBars(items,mode){
+  const max=Math.max.apply(null,items.map(i=>i.val))||1;
+  return items.map(i=>'<div class="rank-row"><span class="rank-name">'+esc(i.name)+(i._placeholder?' <span class="badge ph">示例</span>':'')+'</span>'+
+    '<div class="rank-track"><div class="rank-fill '+(mode||'')+'" style="width:'+Math.max(8,Math.round(i.val/max*100))+'%"></div></div>'+
+    '<span class="rank-val">'+esc(i.amt)+'</span></div>').join('');
+}
+function setReportDay(d){
+  state.reportDay=d;
+  $('daySeg').querySelectorAll('button').forEach(btn=>btn.classList.toggle('on',btn.textContent===(d==='2026/11/28'?'11/28':'11/27')));
+  renderDaily();
+}
+/** ★ EDIT-MOD：日报改为按所选日期实算，排行按类别实算 */
+function renderDaily(){
+  const d=state.reportDay;
+  const t=calcScope(d);
+  const incomeRank=rankByCategory(d,'income');
+  const expenseRank=rankByCategory(d,'expense');
+  $('dailyBody').innerHTML=
+    '<div class="card"><div class="card-head"><span class="card-title">日报 · '+d+'</span><span class="tiny muted">实算</span></div>'+
+      '<div class="stat2"><div class="stat-box in"><div class="stat-label">＋ 收入</div><div class="stat-num">'+fmtMoney(t.income)+'</div></div>'+
+      '<div class="stat-box out"><div class="stat-label">− 支出</div><div class="stat-num">'+fmtMoney(t.expense)+'</div></div></div>'+
+      '<div class="net-line"><span>净额 <span class="derived">派生</span></span><span>'+fmtMoney(t.net)+'</span></div>'+
+      salaryDeltaLine(d)+'</div>'+
+    '<div class="card"><div class="card-head"><span class="card-title">收入构成排行</span></div>'+(incomeRank.length?rankBars(incomeRank,'in'):'<div class="empty">这一天还没有收入记录</div>')+'</div>'+
+    '<div class="card"><div class="card-head"><span class="card-title">支出构成排行</span></div>'+(expenseRank.length?rankBars(expenseRank,'out'):'<div class="empty">这一天还没有支出记录</div>')+'</div>';
+}
+/** ★ EDIT-MOD：月报改为按数据所在月份实算 */
+function renderMonthly(){
+  const scope=latestMonth();
+  const t=calcScope(scope);
+  const incomeRank=rankByCategory(scope,'income');
+  const expenseRank=rankByCategory(scope,'expense');
+  $('monthlyBody').innerHTML=
+    '<div class="card"><div class="stat2"><div class="stat-box in"><div class="stat-label">＋ 收入</div><div class="stat-num">'+fmtMoney(t.income)+'</div></div>'+
+      '<div class="stat-box out"><div class="stat-label">− 支出</div><div class="stat-num">'+fmtMoney(t.expense)+'</div></div></div>'+
+      '<div class="net-line"><span>净额 <span class="derived">派生</span></span><span>'+fmtMoney(t.net)+'</span></div>'+
+      salaryDeltaLine(scope)+'</div>'+
+    '<div class="card"><div class="card-head"><span class="card-title">收入品类排行</span><span class="tiny muted">'+scope+' 实算</span></div>'+(incomeRank.length?rankBars(incomeRank,'in'):'<div class="empty">本月还没有收入记录</div>')+'</div>'+
+    '<div class="card"><div class="card-head"><span class="card-title">支出品类排行</span></div>'+(expenseRank.length?rankBars(expenseRank,'out'):'<div class="empty">本月还没有支出记录</div>')+'</div>';
+}
+/** ★ EDIT-MOD：趋势图按实际账单日期实时生成（最近 5 天有账的日子） */
+function renderTrend(){
+  const el=$('trendChart'); if(!el) return;
+  const dates=Array.from(new Set(state.bills.map(b=>b.date).filter(Boolean))).sort().slice(-5);
+  if(!dates.length){ el.innerHTML='<div class="empty" style="padding:26px 0">还没有账单，记一笔就能看到趋势</div>'; return; }
+  const data=dates.map(d=>({d:d, t:calcScope(d)}));
+  const max=Math.max(1,...data.map(x=>Math.max(x.t.income,x.t.expense)));
+  const BASE=200, H=150, slot=294/data.length, barW=Math.min(34, Math.max(10, slot/2-7));
+  let s='<svg viewBox="0 0 330 240" width="100%" height="240" role="img" aria-label="收入支出趋势">';
+  s+='<defs><linearGradient id="gradIncome" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0FB98A"/><stop offset="100%" stop-color="#17876B"/></linearGradient>';
+  s+='<linearGradient id="gradExpense" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF6B5E"/><stop offset="100%" stop-color="#C0453B"/></linearGradient></defs>';
+  s+='<line x1="26" y1="200" x2="320" y2="200" stroke="#DDE1E8" stroke-width="1.5"/>';
+  s+='<line x1="26" y1="130" x2="320" y2="130" stroke="#EFF1F5"/>';
+  s+='<line x1="26" y1="60" x2="320" y2="60" stroke="#EFF1F5"/>';
+  data.forEach((x,i)=>{
+    const cx=26+slot*(i+0.5);
+    const hi=Math.max(2,H*x.t.income/max), he=Math.max(2,H*x.t.expense/max);
+    const xIn=cx-barW-2, xOut=cx+2;
+    s+='<rect x="'+xIn+'" y="'+(BASE-hi)+'" width="'+barW+'" height="'+hi+'" rx="6" fill="url(#gradIncome)"><title>'+x.d+' 收入 '+fmtMoney(x.t.income)+'</title></rect>';
+    s+='<rect x="'+xOut+'" y="'+(BASE-he)+'" width="'+barW+'" height="'+he+'" rx="6" fill="url(#gradExpense)"><title>'+x.d+' 支出 '+fmtMoney(x.t.expense)+'</title></rect>';
+    if(hi>22) s+='<text x="'+(xIn+barW/2)+'" y="'+(BASE-hi-6)+'" font-size="9" font-weight="700" fill="#0B8F6A" text-anchor="middle">'+shortMoney(x.t.income)+'</text>';
+    if(he>22) s+='<text x="'+(xOut+barW/2)+'" y="'+(BASE-he-6)+'" font-size="9" font-weight="700" fill="#D64A3E" text-anchor="middle">'+shortMoney(x.t.expense)+'</text>';
+    s+='<text x="'+cx+'" y="'+(BASE+24)+'" font-size="10" font-weight="700" fill="#5B616C" text-anchor="middle">'+x.d.slice(5)+'</text>';
+  });
+  s+='</svg>';
+  el.innerHTML=s;
+}
+function shortMoney(v){
+  const n=Number(v)||0;
+  if(n>=10000) return '¥'+Math.round(n/1000)/10+'万';
+  if(n>=1000) return '¥'+Math.round(n/100)/10+'k';
+  return '¥'+Math.round(n);
+}
+/** ★ EDIT-MOD：来源占比按账单 source 实算 */
+function renderSourceShare(){
+  const el=$('sourceShare'); if(!el) return;
+  const m={};
+  state.bills.forEach(b=>{ const k=b.source||'未标注'; m[k]=(m[k]||0)+(Number(b.val)||0); });
+  const total=Object.keys(m).reduce((s,k)=>s+m[k],0);
+  const keys=Object.keys(m).sort((a,b)=>m[b]-m[a]);
+  if(!keys.length||total<=0){
+    el.innerHTML='<div class="tiny muted">还没有账单，暂无来源占比</div>';
+    const note=$('sourceShareNote'); if(note) note.textContent='暂无数据';
+    return;
+  }
+  const colors=['var(--st-synced)','#EA580C','#8A8F98','#3B82F6','#A855F7'];
+  el.innerHTML=keys.map((k,i)=>{
+    const pct=Math.round(m[k]/total*100);
+    const c=';background:'+colors[i%colors.length];
+    return '<div class="rank-row"><span class="rank-name">'+esc(k)+'</span>'+
+      '<div class="rank-track"><div class="rank-fill" style="width:'+pct+'%'+c+'"></div></div>'+
+      '<span class="rank-val">'+pct+'%</span></div>';
+  }).join('')+'<div class="tiny muted">按当前 '+state.bills.length+' 笔账单的金额占比实算。</div>';
+  const note=$('sourceShareNote'); if(note) note.textContent='按账单来源实算';
+}
+/** ★ EDIT-MOD：总览改为实算 */
+function renderOverview(){
+  const scope=latestMonth();
+  const t=calcScope(scope);
+  $('overviewStats').innerHTML=
+    '<div class="card"><div class="stat2">'+
+      '<div class="stat-box in"><div class="stat-label">＋ 收入（'+scope+'）</div><div class="stat-num">'+fmtMoney(t.income)+'</div></div>'+
+      '<div class="stat-box out"><div class="stat-label">− 支出</div><div class="stat-num">'+fmtMoney(t.expense)+'</div></div></div>'+
+      '<div class="net-line"><span>净额 <span class="derived">派生</span></span><span>'+fmtMoney(t.net)+'</span></div>'+
+      salaryDeltaLine(scope)+'</div>';
+  const incRank=rankByCategory(scope,'income',4);
+  const expRank=rankByCategory(scope,'expense',5);
+  $('overviewRank').innerHTML=incRank.length?rankBars(incRank,'in'):'<div class="empty">还没有收入记录</div>';
+  $('overviewExpenseRank').innerHTML=expRank.length?rankBars(expRank,'out'):'<div class="empty">还没有支出记录</div>';
+  renderTrend();
+  renderSourceShare();
+}
+/** P02 工作台概览卡：支出合计改用 getExpenseTotal，默认与样例合计一致 */
+/** ★ EDIT-MOD：概览数字全部从账单实算，并标出统计的是哪一天 */
+function renderTodayOverview(){
+  const scope=latestDate();
+  const t=calcScope(scope);
+  const isToday=scope===todayStr();
+  const title=$('todayDateTitle'); if(title) title.textContent=scope;
+  const lbl=$('todayScopeLabel'); if(lbl) lbl.textContent=(isToday?'今日实算':'最近有账的一天 · '+scope.slice(5))+(state.bills.length?'':' · 还没有账');
+  const inc=$('todayIncomeNum'); if(inc) inc.textContent=fmtMoney(t.income);
+  const exp=$('todayExpenseNum'); if(exp) exp.textContent=fmtMoney(t.expense);
+  const net=$('todayNetNum'); if(net) net.textContent=fmtMoney(t.net);
+  const bd=$('todaySalaryBreakdown'); if(bd) bd.innerHTML=salaryDeltaLine(scope);
+}
+
+/* ============================================================
+   12. 员工 / 权限 / 设置
+   ============================================================ */
+function permCount(role){ const p=state.rolePerms[role]||{}; return Object.keys(p).filter(k=>p[k]).length; }
+function renderStaff(){
+  const q=($('staffSearch').value||'').trim().toLowerCase();
+  const list=state.employees.filter(e=>(e.name+' '+e.role).toLowerCase().includes(q));
+  $('staffCount').textContent=state.employees.length+' 位成员 · 姓名与角色为示例';
+  const total=state.employees.reduce((s,e)=>s+(Number(e.salary)||0),0);
+  const included=state.employees.reduce((s,e)=>s+(e.salaryIncluded?(Number(e.salary)||0):0),0);
+  $('salarySubtotal').innerHTML='本月工资合计 '+formatAmt(total)+'（示例 · '+
+    (included>0?('已计入 '+formatAmt(included)):'未计入支出')+'）';
+  $('staffList').innerHTML=list.length?list.map(e=>
+    '<div class="staff-row" onclick="openStaff(\''+e.id+'\')"><div class="avatar">'+esc(e.name.slice(-1))+'</div>'+
+    '<div class="staff-info"><div class="staff-name">'+esc(e.name)+'<span class="role-tag">'+esc(e.role)+'</span></div>'+
+    '<div class="tiny muted">月薪 '+formatAmt(e.salary||0)+' · 示例 · '+(e.salaryIncluded?'已计入支出':'未计入')+' · 权限 '+permCount(e.role)+'/'+PERM_DEFS.length+'</div></div>'+
+    '<button class="staff-del" onclick="event.stopPropagation();deleteStaff(\''+e.id+'\')" title="删除员工（示例）">✕</button>'+
+    '<span class="muted" style="font-size:18px">›</span></div>'
+  ).join(''):'<div class="empty">没有匹配的员工</div>';
+}
+function addStaff(){
+  const input=$('newStaffName'), v=input.value.trim();
+  if(!v){ toast('请输入员工姓名'); return; }
+  state.employees.push({id:'s'+(++state.seq),name:v,role:'收银',salary:5000,
+    salaryMonth:'2026/11',payDay:'2026/11/30',salaryIncluded:false,salaryNote:'示例，非账单样例数据'});
+  input.value=''; renderStaff(); toast('已添加员工：'+v+'（示例 · 月薪 ¥5,000 默认占位）');
+  persist();
+}
+function deleteStaff(id){
+  const e=state.employees.find(x=>x.id===id); if(!e) return;
+  if(!confirm('确认删除员工「'+e.name+'」（示例）？\n若该员工工资已计入支出，将同步移除对应工资流水。')) return;
+  removeSalaryBill(id);
+  state.employees=state.employees.filter(x=>x.id!==id);
+  if(state.currentStaff===id) state.currentStaff=state.employees.length?state.employees[0].id:'';
+  renderStaff(); renderStaffDetail(); renderBills();
+  renderTodayOverview(); renderDaily(); renderMonthly(); renderOverview();
+  toast('已删除员工：'+e.name+'（示例）');
+  persist();
+}
+function openStaff(id){ state.currentStaff=id; renderStaffDetail(); navigate('P17',true); }
+function renderStaffDetail(){
+  const e=state.employees.find(x=>x.id===state.currentStaff)||state.employees[0];
+  if(!e) return;
+  $('staffAvatar').textContent=e.name.slice(-1);
+  $('staffDetailName').textContent=e.name;
+  $('staffRole').value=e.role;
+  $('salaryInput').value=String(e.salary==null?'':e.salary);
+  $('salaryMonthInput').value=e.salaryMonth||'2026/11';
+  $('payDayInput').value=e.payDay||'2026/11/30';
+  $('salaryIncludedInput').checked=!!e.salaryIncluded;
+  const p=state.rolePerms[e.role]||{};
+  $('permSummary').textContent=permCount(e.role)+'/'+PERM_DEFS.length+' 项开启';
+  $('permList').innerHTML=PERM_DEFS.map(d=>
+    '<div class="perm-item"><span>'+d.label+'</span><div class="switch '+(p[d.key]?'on':'')+'" onclick="togglePerm(\''+d.key+'\')"></div></div>'
+  ).join('');
+}
+/** 保存员工工资（示例）：校验非负金额 → 更新 employee → 按开关同步/移除流水 → 全链路重渲染 */
+function saveStaffSalary(){
+  const e=state.employees.find(x=>x.id===state.currentStaff); if(!e) return;
+  const raw=String($('salaryInput').value).trim();
+  const val=Number(raw);
+  if(raw===''||!isFinite(val)||val<0){ toast('月薪金额需为非负数字（示例），未保存'); return; }
+  const month=String($('salaryMonthInput').value).trim()||'2026/11';
+  const payDay=String($('payDayInput').value).trim()||'2026/11/30';
+  const included=$('salaryIncludedInput').checked;
+  e.salary=val; e.salaryMonth=month; e.payDay=payDay;
+  e.salaryIncluded=included;
+  e.salaryNote='示例，非账单样例数据';
+  if(included) syncSalaryBill(e); else removeSalaryBill(e.id);
+  renderStaff(); renderBills(); renderTodayOverview();
+  renderDaily(); renderMonthly(); renderOverview(); renderStaffDetail();
+  toast('工资已保存（示例）'+(included?' · 已计入支出':' · 未计入支出'));
+  persist();
+}
+function togglePerm(key){
+  const e=state.employees.find(x=>x.id===state.currentStaff)||state.employees[0];
+  const p=state.rolePerms[e.role];
+  p[key]=!p[key];
+  renderStaffDetail(); renderStaff();
+  toast(e.role+'权限「'+PERM_DEFS.find(d=>d.key===key).label+'」已'+(p[key]?'开启':'关闭')+'，P16 摘要已更新');
+  persist();
+}
+function changeRole(){
+  const e=state.employees.find(x=>x.id===state.currentStaff); if(!e) return;
+  e.role=$('staffRole').value;
+  renderStaffDetail(); renderStaff();
+  toast(e.name+' 角色已改为 '+e.role+'（示例）');
+  persist();
+}
+function toggleSwitch(el,label){
+  el.classList.toggle('on');
+  toast(label+'：'+(el.classList.contains('on')?'已开启':'已关闭')+'（演示设置）');
+}
+
+/* ============================================================
+   13. 下拉刷新手势 + 初始化
+   ============================================================ */
+(function initPullRefresh(){
+  const body=$('appBody'); let startY=0;
+  body.addEventListener('touchstart',e=>{ startY=e.touches[0].clientY; },{passive:true});
+  body.addEventListener('touchend',e=>{
+    const dy=e.changedTouches[0].clientY-startY;
+    if(dy>70 && body.scrollTop<=0 && (state.currentPage==='P02'||state.currentPage==='P03')) doRefresh();
+  },{passive:true});
+})();
+
+function renderAll(){
+  renderChips(); renderBills(); renderSourceCard(); renderTodayOverview();
+  renderHomeExceptions();
+  renderExceptions(); renderReview(); renderDaily(); renderMonthly(); renderOverview();
+  renderCategories(); fillManualDropdowns(); fillRecordDropdowns(); openEdit();
+  renderStaff(); renderStaffDetail(); renderProfile();
+}
+/* 先恢复本地业务数据再渲染，避免首屏停留在旧筛选态 */
+restore();
+/* ★ EDIT-MOD：记账页日期默认填真实今天，避免账目落到样例日期 */
+['iDate','oDate','mDate'].forEach(function(id){ var e=$(id); if(e) e.value=todayStr(); });
+renderAll();
+/* ★ EDIT-MOD：首次打开（本机无身份记录）先进身份页，让称呼与门店真正被设置；之后直接进工作台 */
+const hasProfile=(function(){
+  try{ const r=localStorage.getItem(STORAGE_KEY); if(!r) return false;
+    const p=JSON.parse(r); return !!(p&&p.data&&p.data.profile); }catch(e){ return false; }
+})();
+navigate(hasProfile?'P02':'P01',true);
+
+/* PWA：注册 Service Worker 实现离线缓存，失败静默忽略 */
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
